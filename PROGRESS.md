@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 3 / 55
-- **Next Phase:** Phase 4
+- **Current Phase Completed:** 4 / 55
+- **Next Phase:** Phase 5
 - **Active Chat Block:** Chat 1 (Phases 1–5)
 - **Repo Map Status:** Run `npx codesight --wiki` after Phase 1 and after every 5th phase.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 4: Minimal Navigation Header & Compliant Footer
+- **Files touched:** Created `src/components/layout/Navbar.tsx`, `Navbar.module.css`, `Navbar.test.tsx`, `Footer.tsx`, `Footer.module.css`, `Footer.test.tsx`, `src/app/layout.module.css`; updated `src/app/layout.tsx` (wired sticky `Navbar`, `Footer`, skip-to-content link, and flex shell).
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (4 files / 10 tests passed), `npm run build` (0), `npx impeccable detect src/` (0 findings), and live DOM `impeccable detect` (0 anti-patterns).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP + visual screenshot inspection (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px, single-row header, all nav/footer links `>= 44x44px`, aligned 14px footer column headings, `tabular-nums` on `2026` & `50+`, 0 console errors).
+- **Gotcha fixed:** In Next.js Turbopack, `import "./globals.css"` MUST appear before component imports in `src/app/layout.tsx` so `@layer reset, tokens, base, layout, components, utilities;` registers before `@layer layout` CSS Modules; otherwise base `h2` overrode `.groupHeading`.
+- **Next:** Phase 5 (Core UI Primitives — `Button`, `Badge`, `Skeleton`, and native `<dialog>` `Sheet`).
 
 ### Phase 3: Brand Assets, Favicon & Base SEO Metadata
 - **Files touched:** Created `public/brand/rocco-mark.svg`, `icon.svg`, `logo-horizontal.svg`, `logo-dark.svg`, `og-default.png`, `public/favicon.ico`, `public/apple-touch-icon.png`, and `src/lib/brand.ts`; updated `src/app/layout.tsx` (root `metadata`, `viewport`, icons, Open Graph, Twitter) and `src/app/layout.test.tsx`.

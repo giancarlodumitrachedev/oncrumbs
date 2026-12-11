@@ -1,8 +1,11 @@
+import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 import { BRAND_ASSETS, SITE_CONFIG } from "@/lib/brand";
-import "./globals.css";
+import styles from "./layout.module.css";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -85,7 +88,18 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body>
+        <a href="#main-content" className={styles.skipLink}>
+          Skip to main content
+        </a>
+        <div className={styles.shell}>
+          <Navbar />
+          <div id="main-content" className={styles.content} tabIndex={-1}>
+            {children}
+          </div>
+          <Footer />
+        </div>
+      </body>
     </html>
   );
 }

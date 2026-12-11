@@ -1,0 +1,126 @@
+@layer layout {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    background-color: var(--surface-canvas);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .inner {
+    width: 100%;
+    max-width: var(--container-max);
+    min-height: var(--space-16);
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target-min);
+    min-width: 0;
+    flex-shrink: 0;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .brand:active {
+    transform: scale(0.98);
+  }
+
+  .mark {
+    width: var(--space-8);
+    height: var(--space-8);
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    color: var(--ink-primary);
+  }
+
+  .nav {
+    min-width: 0;
+  }
+
+  .navList {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .navLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    padding-inline: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--ink-primary);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .navLink:active {
+    background-color: var(--surface-hover);
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .brand:hover {
+      opacity: 0.88;
+    }
+
+    .navLink:hover {
+      background-color: var(--surface-subtle);
+    }
+  }
+
+  @media (width >= 480px) {
+    .mark {
+      width: 36px;
+      height: 36px;
+    }
+
+    .wordmark {
+      font-size: var(--text-xl);
+    }
+
+    .navLink {
+      padding-inline: var(--space-3);
+      font-size: var(--text-base);
+    }
+  }
+
+  @media (width >= 768px) {
+    .inner {
+      padding-inline: var(--space-6);
+    }
+
+    .navList {
+      gap: var(--space-4);
+    }
+  }
+}

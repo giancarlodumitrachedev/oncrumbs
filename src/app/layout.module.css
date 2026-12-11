@@ -1,0 +1,36 @@
+@layer layout {
+  .shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content {
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+
+  .skipLink {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: var(--z-toast);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-sm);
+    background-color: var(--ink-primary);
+    color: var(--ink-on-dark);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .skipLink:focus-visible {
+    transform: translateY(0);
+  }
+}
