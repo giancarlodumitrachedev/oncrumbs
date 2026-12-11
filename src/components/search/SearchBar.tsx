@@ -7,7 +7,12 @@ import {
   type GuestCount,
   type WeekendWindow,
 } from "@/types/deal";
-import { DEFAULT_GUESTS, DEFAULT_WEEKEND_WINDOW } from "@/types/search";
+import {
+  DEFAULT_GUESTS,
+  DEFAULT_ORIGIN_IATA,
+  DEFAULT_WEEKEND_WINDOW,
+} from "@/types/search";
+import { OriginInput } from "./OriginInput";
 import styles from "./SearchBar.module.css";
 
 export interface SearchBarValues {
@@ -30,7 +35,7 @@ export interface SearchBarProps {
 }
 
 const DEFAULT_VALUES: SearchBarValues = {
-  from: "Milan (MIL)",
+  from: DEFAULT_ORIGIN_IATA,
   to: "Anywhere",
   window: DEFAULT_WEEKEND_WINDOW,
   guests: DEFAULT_GUESTS,
@@ -50,7 +55,7 @@ const GUEST_OPTIONS: readonly { value: GuestCount; label: string }[] = [
 function FieldIcon({
   name,
 }: {
-  name: "origin" | "destination" | "dates" | "travelers" | "search" | "chevron";
+  name: "destination" | "dates" | "travelers" | "search" | "chevron";
 }) {
   const shared = {
     width: 16,
@@ -66,16 +71,6 @@ function FieldIcon({
   };
 
   switch (name) {
-    case "origin":
-      return (
-        <svg {...shared}>
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 2v3" />
-          <path d="M12 19v3" />
-          <path d="M2 12h3" />
-          <path d="M19 12h3" />
-        </svg>
-      );
     case "destination":
       return (
         <svg {...shared}>
@@ -165,23 +160,12 @@ export function SearchBar({
     >
       <div className={styles.fieldOrigin}>
         {originSlot ?? (
-          <div className={styles.field}>
-            <label htmlFor={fromId} className={styles.fieldLabel}>
-              <FieldIcon name="origin" />
-              <span>From</span>
-            </label>
-            <input
-              id={fromId}
-              name="from"
-              type="text"
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-              placeholder="City or airport"
-              autoComplete="off"
-              disabled={isDisabled}
-              className={styles.input}
-            />
-          </div>
+          <OriginInput
+            id={fromId}
+            value={from}
+            onChange={(iata) => setFrom(iata)}
+            disabled={isDisabled}
+          />
         )}
       </div>
 

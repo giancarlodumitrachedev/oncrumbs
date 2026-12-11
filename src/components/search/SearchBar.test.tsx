@@ -27,9 +27,11 @@ describe("SearchBar", () => {
     const onSearch = vi.fn();
     render(<SearchBar onSearch={onSearch} />);
 
-    fireEvent.change(screen.getByLabelText("From"), {
-      target: { value: "Rome (ROM)" },
-    });
+    const originInput = screen.getByRole("combobox", { name: "From" });
+    fireEvent.focus(originInput);
+    fireEvent.change(originInput, { target: { value: "Rome" } });
+    fireEvent.keyDown(originInput, { key: "Enter" });
+
     fireEvent.change(screen.getByLabelText("Where"), {
       target: { value: "Porto" },
     });
@@ -43,7 +45,7 @@ describe("SearchBar", () => {
 
     expect(onSearch).toHaveBeenCalledTimes(1);
     expect(onSearch).toHaveBeenCalledWith({
-      from: "Rome (ROM)",
+      from: "ROM",
       to: "Porto",
       window: "fri-mon",
       guests: 1,

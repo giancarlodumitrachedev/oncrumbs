@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 7 / 55
-- **Next Phase:** Phase 8
+- **Current Phase Completed:** 8 / 55
+- **Next Phase:** Phase 9
 - **Active Chat Block:** Chat 2 (Phases 6–10)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` active for Chat 2; refresh before Chat 3 (Phase 11).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 8: Departure Airport Autocomplete (`From`)
+- **Files touched:** Created `src/components/search/origin-search.ts`, `origin-search.test.ts`, `OriginInput.tsx`, `OriginInput.module.css`, `OriginInput.test.tsx`; updated `src/components/search/SearchBar.tsx` and `SearchBar.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (15 files / 56 tests passed), `npm run build` (0), and `npx impeccable detect src/` (0 findings across 47 files).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP + visual screenshot inspection of the open 20-hub dropdown (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; `16px` input font-size, `44px` input height, `49px` option rows, `tabular-nums` IATA chips, dropdown strictly within viewport, live fuzzy search `"barc"` + `Enter` -> `"Barcelona (BCN)"` / hidden `BCN`, 0 console/runtime errors).
+- **Decisions/gotchas:** Used React 19 derived-state editing (`isEditing` + `draftQuery`) with zero `useEffect` `setState`; screenshot review caught the inner input `:focus-visible` ring crossing the `From` label, fixed cleanly via `.field:has(.input:focus-visible)` + `outline: 2px solid transparent` on `.input:focus-visible` (preserves High Contrast Mode & 0 `impeccable` findings).
+- **Next:** Commit Phase 8 and begin Phase 9 (`DestinationInput`, `WeekendPicker`, and `TravelerToggle`).
 
 ### Phase 7: Homepage Hero & Unified Search Bar Shell
 - **Files touched:** Created `src/components/search/SearchBar.tsx`, `SearchBar.module.css`, `SearchBar.test.tsx`, `src/components/home/Hero.tsx`, `Hero.module.css`, `Hero.test.tsx`; updated `src/app/page.tsx` and `src/app/page.test.tsx`.
