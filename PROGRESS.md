@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 2 / 55
-- **Next Phase:** Phase 3
+- **Current Phase Completed:** 3 / 55
+- **Next Phase:** Phase 4
 - **Active Chat Block:** Chat 1 (Phases 1–5)
 - **Repo Map Status:** Run `npx codesight --wiki` after Phase 1 and after every 5th phase.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 3: Brand Assets, Favicon & Base SEO Metadata
+- **Files touched:** Created `public/brand/rocco-mark.svg`, `icon.svg`, `logo-horizontal.svg`, `logo-dark.svg`, `og-default.png`, `public/favicon.ico`, `public/apple-touch-icon.png`, and `src/lib/brand.ts`; updated `src/app/layout.tsx` (root `metadata`, `viewport`, icons, Open Graph, Twitter) and `src/app/layout.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (2 files / 5 tests passed), `npm run build` (0), `npx impeccable detect src/` (0 findings), and live DOM `impeccable detect` (0 anti-patterns).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px, `scrollbar-gutter: stable`), all 7 brand/icon/OG asset routes returned HTTP 200, `<head>` metadata/OG/viewport tags verified, and **0 console/network errors**.
+- **Decisions/gotchas:** `public/brand/` started empty so crisp flat 2D Direction D vector/raster brand assets (strictly `#FFFFFF`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527` only on dark-backed Rocco neck pillow & OG pill) were created at deterministic paths in `src/lib/brand.ts` for easy future artwork replacement.
+- **Next:** Phase 4 (Minimal Navigation Header & Compliant Footer).
 
 ### Phase 2: Typography Pipeline & CSS Token Architecture
 - **Files touched:** Created `src/styles/reset.css`, `src/styles/tokens.css`, `src/styles/base.css`, `src/styles/utilities.css`, `src/app/layout.test.tsx`; updated `src/app/layout.tsx` (`Outfit` 700/800/900 + `Inter` 400/500/600/700 via `next/font/google`) and `src/app/globals.css` (`@layer reset, tokens, base, layout, components, utilities;` entry).
