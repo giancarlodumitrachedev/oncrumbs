@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 5 / 55
-- **Next Phase:** Phase 6
-- **Active Chat Block:** Chat 2 (Phases 6–10) — Chat 1 (Phases 1–5) complete
-- **Repo Map Status:** Run `npx codesight --wiki` after Phase 5 commit before starting fresh Chat 2.
+- **Current Phase Completed:** 6 / 55
+- **Next Phase:** Phase 7
+- **Active Chat Block:** Chat 2 (Phases 6–10)
+- **Repo Map Status:** `.codesight/CODESIGHT.md` active for Chat 2; refresh before Chat 3 (Phase 11).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 6: TypeScript Domain Contracts & Realistic EU Mock Dataset
+- **Files touched:** Added `zod@^4.6.7` in `package.json`/`package-lock.json`; created `src/types/deal.ts`, `src/types/deal.test.ts`, `src/types/search.ts`, `src/types/search.test.ts`, `src/data/mock-deals.ts`, and `src/data/mock-deals.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (11 files / 40 tests passed), `npm run build` (0), and `npx impeccable detect src/` (0 findings across 36 files).
+- **Browser & Design check (360px & 1440px):** No UI/CSS files modified; verified via headless Edge CDP (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px, 0 console/runtime errors, all Direction D tokens + `tabular-nums` intact).
+- **Decisions/gotchas:** Used idiomatic Zod v4 top-level `z.httpUrl()`, `z.iso.date()`, and `z.iso.datetime({ offset: true })`; implemented custom boolean query parsing (`"false"`/`"0"` -> `false`) instead of `z.coerce.boolean()`; seeded 20 EU hubs + 12 routes from MIL/LON/ROM (3 tiered hotels per city) with London & Amsterdam matching exact SPEC trap math and independent partner hosts.
+- **Next:** Commit Phase 6 and begin Phase 7 (Homepage Hero & Unified Search Bar Shell).
 
 ### Phase 5: Core UI Primitives (Zero-Slop Component Kit)
 - **Files touched:** Created `src/components/ui/Button.tsx`, `Button.module.css`, `Button.test.tsx`, `Badge.tsx`, `Badge.module.css`, `Badge.test.tsx`, `Skeleton.tsx`, `Skeleton.module.css`, `Skeleton.test.tsx`, `Sheet.tsx`, `Sheet.module.css`, `Sheet.test.tsx`, and `src/components/ui/index.ts`.
