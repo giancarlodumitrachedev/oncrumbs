@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 6 / 55
-- **Next Phase:** Phase 7
+- **Current Phase Completed:** 7 / 55
+- **Next Phase:** Phase 8
 - **Active Chat Block:** Chat 2 (Phases 6–10)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` active for Chat 2; refresh before Chat 3 (Phase 11).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 7: Homepage Hero & Unified Search Bar Shell
+- **Files touched:** Created `src/components/search/SearchBar.tsx`, `SearchBar.module.css`, `SearchBar.test.tsx`, `src/components/home/Hero.tsx`, `Hero.module.css`, `Hero.test.tsx`; updated `src/app/page.tsx` and `src/app/page.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (13 files / 45 tests passed), `npm run build` (0), and `npx impeccable detect src/` (0 findings across 42 files).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP + visual screenshot inspection (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px, 0 console/runtime errors; all inputs/selects `16px` & `>= 44px` tall; Acid Lime `#B8F527` CTA with `#2D1B3D` ink; compact Hero bottom at `611px` mobile / `355px` desktop; `tabular-nums` on `50+`, `Dates`, `Travelers`, and `2026`).
+- **Decisions/gotchas:** Added composable slot props (`originSlot`, `destinationSlot`, `datesSlot`, `travelersSlot`) on `SearchBar` so Phases 8–9 can plug in autocomplete/pickers without rewriting the responsive grid shell; placed EU coverage note below the bar (no eyebrow above `h1`) with a comma clause instead of an em dash.
+- **Next:** Commit Phase 7 and begin Phase 8 (Departure Airport Autocomplete — `OriginInput`).
 
 ### Phase 6: TypeScript Domain Contracts & Realistic EU Mock Dataset
 - **Files touched:** Added `zod@^4.6.7` in `package.json`/`package-lock.json`; created `src/types/deal.ts`, `src/types/deal.test.ts`, `src/types/search.ts`, `src/types/search.test.ts`, `src/data/mock-deals.ts`, and `src/data/mock-deals.test.ts`.

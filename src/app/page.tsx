@@ -1,8 +1,9 @@
+import { Hero } from "@/components/home/Hero";
+
 export default function HomePage() {
   return (
     <main>
-      <h1>OnCrumbs</h1>
-      <p>Weekend flight and hotel total-cost metasearch.</p>
+      <Hero />
     </main>
   );
 }
