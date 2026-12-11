@@ -1,0 +1,38 @@
+@layer components {
+  .skeleton {
+    display: block;
+    width: 100%;
+    height: var(--space-4);
+    background-color: var(--surface-subtle);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .radiusSm {
+    border-radius: var(--radius-sm);
+  }
+
+  .radiusMd {
+    border-radius: var(--radius-md);
+  }
+
+  .radiusPill {
+    border-radius: var(--radius-pill);
+  }
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.52;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+}

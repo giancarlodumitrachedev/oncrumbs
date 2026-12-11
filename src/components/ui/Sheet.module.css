@@ -1,0 +1,170 @@
+@layer components {
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    z-index: var(--z-drawer);
+  }
+
+  .dialog[open] {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .dialog::backdrop {
+    background-color: rgb(45 27 61 / 48%);
+  }
+
+  .panel {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheet-enter-mobile var(--duration-base) var(--ease-standard);
+  }
+
+  .panel:focus {
+    outline: none;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .titleGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .description {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .headerControls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .closeButton {
+    padding-inline: 0;
+    width: var(--touch-target-min);
+    border-color: var(--border-hairline);
+  }
+
+  .body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-4);
+    min-height: 0;
+  }
+
+  .footer {
+    flex-shrink: 0;
+    padding: var(--space-4);
+    border-top: 1px solid var(--border-hairline);
+    background-color: var(--surface-canvas);
+  }
+
+  @keyframes sheet-enter-mobile {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-4));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sheet-enter-right {
+    from {
+      opacity: 0;
+      transform: translateX(var(--space-6));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @media (width >= 768px) {
+    .dialogRight[open] {
+      align-items: stretch;
+      justify-content: flex-end;
+    }
+
+    .dialogBottom[open] {
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .panelRight {
+      width: min(480px, 100%);
+      height: 100dvh;
+      border-left: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+      animation: sheet-enter-right var(--duration-base) var(--ease-standard);
+    }
+
+    .panelBottom {
+      width: min(640px, 100%);
+      height: auto;
+      max-height: 85dvh;
+      border: 1px solid var(--border-hairline);
+      border-bottom: 0;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      box-shadow: var(--shadow-float);
+    }
+
+    .header,
+    .body,
+    .footer {
+      padding-inline: var(--space-6);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panelRight {
+      animation: none;
+    }
+  }
+}

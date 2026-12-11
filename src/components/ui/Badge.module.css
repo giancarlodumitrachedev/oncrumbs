@@ -1,0 +1,50 @@
+@layer components {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 100%;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .roccosPick {
+    background-color: var(--ink-primary);
+    color: var(--ink-on-dark);
+  }
+
+  .roccoStar {
+    color: var(--accent-lime);
+    flex-shrink: 0;
+  }
+
+  .trap {
+    background-color: var(--surface-canvas);
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .trapIcon {
+    color: var(--ink-primary);
+    flex-shrink: 0;
+  }
+
+  .neutral {
+    background-color: var(--surface-subtle);
+    border-color: var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+}

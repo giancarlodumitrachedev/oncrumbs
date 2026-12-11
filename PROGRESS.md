@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 4 / 55
-- **Next Phase:** Phase 5
-- **Active Chat Block:** Chat 1 (Phases 1–5)
-- **Repo Map Status:** Run `npx codesight --wiki` after Phase 1 and after every 5th phase.
+- **Current Phase Completed:** 5 / 55
+- **Next Phase:** Phase 6
+- **Active Chat Block:** Chat 2 (Phases 6–10) — Chat 1 (Phases 1–5) complete
+- **Repo Map Status:** Run `npx codesight --wiki` after Phase 5 commit before starting fresh Chat 2.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 5: Core UI Primitives (Zero-Slop Component Kit)
+- **Files touched:** Created `src/components/ui/Button.tsx`, `Button.module.css`, `Button.test.tsx`, `Badge.tsx`, `Badge.module.css`, `Badge.test.tsx`, `Skeleton.tsx`, `Skeleton.module.css`, `Skeleton.test.tsx`, `Sheet.tsx`, `Sheet.module.css`, `Sheet.test.tsx`, and `src/components/ui/index.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (8 files / 18 tests passed), `npm run build` (0), `npx impeccable detect src/` (0 findings across 30 files), and live DOM `impeccable detect` (0 anti-patterns).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP + visual screenshots (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px, 0 console errors; all buttons `>= 44x44px`; `roccos-pick` badge `#B8F527` star on `#2D1B3D` + `tabular-nums`; native `<dialog>` `Sheet` renders `360x800` `100dvh` on mobile and `480x900` right slide-over on desktop with `overscroll-behavior: contain`).
+- **Decisions/gotchas:** Used React 19 `ComponentPropsWithRef`, `@layer components` CSS Modules, `100%` (not `100vw`) dialog widths to prevent scrollbar overflow, native `showModal()` + explicit Tab/Shift+Tab focus trap & trigger focus restoration, and kept `#B8F527` strictly within Direction D rules (`primary-lime` fill and dark-backed `roccos-pick` star).
+- **Next:** Run `npx codesight --wiki`, commit Phase 5, and start fresh Chat 2 at Phase 6 (TypeScript Domain Contracts & Realistic EU Mock Dataset).
 
 ### Phase 4: Minimal Navigation Header & Compliant Footer
 - **Files touched:** Created `src/components/layout/Navbar.tsx`, `Navbar.module.css`, `Navbar.test.tsx`, `Footer.tsx`, `Footer.module.css`, `Footer.test.tsx`, `src/app/layout.module.css`; updated `src/app/layout.tsx` (wired sticky `Navbar`, `Footer`, skip-to-content link, and flex shell).
