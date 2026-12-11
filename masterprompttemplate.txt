@@ -11,4 +11,9 @@ Mandatory End-of-Phase Audit:
 Before finishing, read `docs/AUDIT_CHECKLIST.md` and cross-check every single applicable gate against your work (including `npx tsc --noEmit`, `npm run lint`, tests, `npx impeccable detect src/` for any UI change, and Playwright/browser verification at 360px and 1440px).
 If EVEN ONE guideline is violated, fix it immediately and re-verify until 100% of applicable checks pass.
 
+Required Verification Receipt (do NOT skip—show raw results):
+1. Terminal checks: paste the exact exit status/count from `npx tsc --noEmit`, `npm run lint`, tests, and `npx impeccable detect src/`.
+2. Design check: confirm zero violations of `docs/DESIGN_RULES.md` (explicitly state hex tokens used, `tabular-nums` status, and 360px/1440px `scrollWidth <= innerWidth` result).
+3. Humanizer copy check: run the `humanizer` skill on EVERY new user-visible string added in this phase, list each new string verbatim, confirm 0 banned words from `docs/COPY_RULES.md`, and give its Stop-Slop score (must be >= 40/50).
+
 Finally, update `PROGRESS.md` (max 5 bullets for Phase [X]) and output a brief verification summary plus the exact `git add` / `git commit` command.

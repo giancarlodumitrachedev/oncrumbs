@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 1 / 55
-- **Next Phase:** Phase 2
+- **Current Phase Completed:** 2 / 55
+- **Next Phase:** Phase 3
 - **Active Chat Block:** Chat 1 (Phases 1–5)
 - **Repo Map Status:** Run `npx codesight --wiki` after Phase 1 and after every 5th phase.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 2: Typography Pipeline & CSS Token Architecture
+- **Files touched:** Created `src/styles/reset.css`, `src/styles/tokens.css`, `src/styles/base.css`, `src/styles/utilities.css`, `src/app/layout.test.tsx`; updated `src/app/layout.tsx` (`Outfit` 700/800/900 + `Inter` 400/500/600/700 via `next/font/google`) and `src/app/globals.css` (`@layer reset, tokens, base, layout, components, utilities;` entry).
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (2 files / 3 tests passed), `npm run build` (0), `npx impeccable detect src/` (0 findings), and live DOM `impeccable detect` via Edge (0 anti-patterns).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px, `Outfit`/`Inter` loaded, all Direction D tokens resolved, 0 JS errors; only expected `/favicon.ico` 404 deferred to Phase 3).
+- **Decisions/gotchas:** Used `#fff` + modern `rgb(45 27 61 / ...%)` syntax to satisfy `stylelint-config-standard@41`; set `accent-color: var(--ink-primary)` for AAA contrast and `::selection` to `--accent-lime`/`--ink-primary`; added base `main` container gutters (`16px` mobile / `24px` desktop) after live `impeccable` caught `body-text-viewport-edge`; note Puppeteer's cached Chrome DLL is missing locally so `PUPPETEER_EXECUTABLE_PATH` pointed to system Edge.
+- **Next:** Phase 3 (Brand Assets, Favicon & Base SEO Metadata).
 
 ### Phase 1: Next.js TypeScript Scaffold & Tooling Baseline
 - **Files created:** `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `stylelint.config.mjs`, `vitest.config.mts`, `vitest.setup.ts`, `.gitignore`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `src/app/page.test.tsx` (all existing `docs/`, `public/brand/`, `.gemini/`, `.impeccable/`, and root files preserved).

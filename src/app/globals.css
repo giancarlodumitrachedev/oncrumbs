@@ -1,9 +1,6 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer reset, tokens, base, layout, components, utilities;
 
-body {
-  margin: 0;
-}
+@import url("../styles/reset.css");
+@import url("../styles/tokens.css");
+@import url("../styles/base.css");
+@import url("../styles/utilities.css");

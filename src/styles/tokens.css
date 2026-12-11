@@ -1,0 +1,75 @@
+@layer tokens {
+  :root {
+    /* Brand Identity Tokens (Direction D Hybrid) */
+    --surface-canvas: #fff;
+    --surface-subtle: #f3f1ee;
+    --ink-primary: #2d1b3d;
+    --ink-secondary: #564d5e;
+    --accent-lime: #b8f527;
+    --border-hairline: rgb(45 27 61 / 10%);
+    --border-strong: rgb(45 27 61 / 20%);
+    --surface-hover: rgb(45 27 61 / 5%);
+    --shadow-card: 0 1px 3px rgb(45 27 61 / 8%);
+    --shadow-float: 0 12px 32px rgb(45 27 61 / 14%);
+
+    /* Semantic Ink Pairings */
+    --ink-on-dark: var(--surface-canvas);
+    --ink-on-lime: var(--ink-primary);
+
+    /* Focus Ring */
+    --focus-ring-color: var(--ink-primary);
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+
+    /* Typography */
+    --font-display: var(--font-outfit), "Outfit", system-ui, -apple-system, sans-serif;
+    --font-body: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: clamp(1.75rem, 4vw, 2.5rem);
+    --leading-display: 1.14;
+    --leading-tight: 1.25;
+    --leading-body: 1.5;
+    --tracking-display: -0.03em;
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0;
+    --measure-prose: 65ch;
+
+    /* Spacing Scale (strictly 4px / 8px multiples) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* Layout & Touch Targets */
+    --container-max: 1200px;
+    --container-gutter: var(--space-4);
+    --touch-target-min: 44px;
+
+    /* Radius Scale (3 max) */
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-pill: 9999px;
+
+    /* Z-Index Scale */
+    --z-base: 1;
+    --z-sticky: 20;
+    --z-dropdown: 30;
+    --z-drawer: 40;
+    --z-modal: 50;
+    --z-toast: 60;
+
+    /* Motion */
+    --duration-fast: 150ms;
+    --duration-base: 200ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
