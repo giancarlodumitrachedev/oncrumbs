@@ -1,0 +1,11 @@
+npx codesight --wiki ; rtk gain
+
+Fresh chat session starting at Build Phase [X].
+
+Read GEMINI.md, PROGRESS.md, .codesight/CODESIGHT.md (if present), BUILD_PHASE.md, and [insert exact files listed under Phase X] to orient cleanly without scanning the whole repo.
+
+Complete **Build Phase [X]** only.
+- Use `;` (never `&&`) for all terminal commands.
+- Enforce `docs/DESIGN_RULES.md` (zero AI-slop UI) and `docs/COPY_RULES.md` (zero AI-slop copy).
+- At the end, cross-check ALL changes against `docs/AUDIT_CHECKLIST.md`. Run typecheck, lint, tests, `npx impeccable detect src/` (if UI changed), and 360px/1440px browser checks. If even 1 guideline is violated, fix it and re-verify before reporting done.
+- Update `PROGRESS.md` and give me the verification report + commit command.

@@ -1,0 +1,14 @@
+Read GEMINI.md, PROGRESS.md, BUILD_PHASE.md, [insert exact files listed under this phase, e.g., SPEC.md, docs/DESIGN_RULES.md, docs/COPY_RULES.md], and only the specific source files needed for this task.
+
+Complete **Build Phase [X]** in full—and nothing outside Phase [X].
+
+Strict execution rules:
+1. Terminal commands MUST use `;` as separator (never `&&`). Use `rtk` prefix for verbose commands if installed.
+2. Follow every anti-slop design token in `docs/DESIGN_RULES.md` and every human-writing rule in `docs/COPY_RULES.md`.
+3. Do not guess framework/API signatures—verify via Context7 or `docs/api/` if unsure.
+
+Mandatory End-of-Phase Audit:
+Before finishing, read `docs/AUDIT_CHECKLIST.md` and cross-check every single applicable gate against your work (including `npx tsc --noEmit`, `npm run lint`, tests, `npx impeccable detect src/` for any UI change, and Playwright/browser verification at 360px and 1440px).
+If EVEN ONE guideline is violated, fix it immediately and re-verify until 100% of applicable checks pass.
+
+Finally, update `PROGRESS.md` (max 5 bullets for Phase [X]) and output a brief verification summary plus the exact `git add` / `git commit` command.
