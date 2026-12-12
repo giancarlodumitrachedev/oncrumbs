@@ -126,3 +126,13 @@ export function parseWeekendIdWindow(
   }
   return undefined;
 }
+
+export function formatWeekendIdLabel(weekendId: WeekendId): string {
+  const [departDate, rawWindow] = weekendId.split("_");
+  const window =
+    rawWindow === "sat-mon" || rawWindow === "fri-mon" ? rawWindow : "fri-sun";
+  const nights = WEEKEND_WINDOW_NIGHTS[window];
+  const departUtc = parseReferenceUtcDate(departDate);
+  const returnDate = toIsoUtcDate(addUtcDays(departUtc, nights));
+  return formatWeekendDateRange(departDate, returnDate);
+}

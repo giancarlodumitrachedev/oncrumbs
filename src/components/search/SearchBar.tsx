@@ -28,7 +28,9 @@ export interface SearchBarValues {
 }
 
 export interface SearchBarProps {
+  values?: SearchBarValues;
   initialValues?: Partial<SearchBarValues>;
+  onValuesChange?: (values: SearchBarValues) => void;
   onSearch?: (values: SearchBarValues) => void;
   onGuestsChange?: (guests: GuestCount) => void;
   referenceDate?: Date | string;
@@ -62,7 +64,9 @@ function SearchIcon() {
 }
 
 export function SearchBar({
+  values: controlledValues,
   initialValues,
+  onValuesChange,
   onSearch,
   onGuestsChange,
   referenceDate,
@@ -80,37 +84,71 @@ export function SearchBar({
   const datesId = `${idPrefix}-dates`;
 
   const initialWindow: WeekendWindow =
+    controlledValues?.window ??
     initialValues?.window ??
-    parseWeekendIdWindow(initialValues?.weekend) ??
+    parseWeekendIdWindow(controlledValues?.weekend ?? initialValues?.weekend) ??
     DEFAULT_WEEKEND_WINDOW;
 
   const defaultWeekendId: WeekendId =
+    controlledValues?.weekend ??
     initialValues?.weekend ??
     getNextBookableWeekends(initialWindow, referenceDate, 1)[0].id;
 
-  const [from, setFrom] = useState(
+  const [internalFrom, setInternalFrom] = useState(
     initialValues?.from ?? DEFAULT_ORIGIN_IATA,
   );
-  const [to, setTo] = useState<DestinationQuery>(
+  const [internalTo, setInternalTo] = useState<DestinationQuery>(
     initialValues?.to ?? ANYWHERE_DESTINATION,
   );
-  const [weekendWindow, setWeekendWindow] =
+  const [internalWindow, setInternalWindow] =
     useState<WeekendWindow>(initialWindow);
-  const [weekendId, setWeekendId] = useState<WeekendId>(defaultWeekendId);
-  const [guests, setGuests] = useState<GuestCount>(
+  const [internalWeekendId, setInternalWeekendId] =
+    useState<WeekendId>(defaultWeekendId);
+  const [internalGuests, setInternalGuests] = useState<GuestCount>(
     initialValues?.guests ?? DEFAULT_GUESTS,
   );
 
+  const from = controlledValues?.from ?? internalFrom;
+  const to = controlledValues?.to ?? internalTo;
+  const weekendWindow = controlledValues?.window ?? internalWindow;
+  const weekendId = controlledValues?.weekend ?? internalWeekendId;
+  const guests = controlledValues?.guests ?? internalGuests;
+
   const isDisabled = disabled || isSearching;
 
+  function emitChange(patch: Partial<SearchBarValues>) {
+    const next: SearchBarValues = {
+      from: patch.from ?? from,
+      to: patch.to ?? to,
+      weekend: patch.weekend ?? weekendId,
+      window: patch.window ?? weekendWindow,
+      guests: patch.guests ?? guests,
+    };
+    onValuesChange?.(next);
+  }
+
+  function handleFromChange(iata: string) {
+    if (!controlledValues) setInternalFrom(iata);
+    emitChange({ from: iata });
+  }
+
+  function handleToChange(destination: DestinationQuery) {
+    if (!controlledValues) setInternalTo(destination);
+    emitChange({ to: destination });
+  }
+
   function handleWeekendChange(option: WeekendOption) {
-    setWeekendId(option.id);
-    setWeekendWindow(option.window);
+    if (!controlledValues) {
+      setInternalWeekendId(option.id);
+      setInternalWindow(option.window);
+    }
+    emitChange({ weekend: option.id, window: option.window });
   }
 
   function handleGuestsChange(nextGuests: GuestCount) {
-    setGuests(nextGuests);
+    if (!controlledValues) setInternalGuests(nextGuests);
     onGuestsChange?.(nextGuests);
+    emitChange({ guests: nextGuests });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -138,7 +176,7 @@ export function SearchBar({
             <OriginInput
               id={fromId}
               value={from}
-              onChange={(iata) => setFrom(iata)}
+              onChange={handleFromChange}
               disabled={isDisabled}
             />
           )}
@@ -149,7 +187,7 @@ export function SearchBar({
             <DestinationInput
               id={toId}
               value={to}
-              onChange={(destination) => setTo(destination)}
+              onChange={handleToChange}
               disabled={isDisabled}
             />
           )}

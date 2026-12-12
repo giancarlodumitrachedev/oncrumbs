@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 9 / 55
-- **Next Phase:** Phase 10
-- **Active Chat Block:** Chat 2 (Phases 6–10)
-- **Repo Map Status:** `.codesight/CODESIGHT.md` active for Chat 2; refresh before Chat 3 (Phase 11).
+- **Current Phase Completed:** 10 / 55
+- **Next Phase:** Phase 11
+- **Active Chat Block:** Chat 3 (Phases 11–15) — Chat 2 (Phases 6–10) complete
+- **Repo Map Status:** Run `npx codesight --wiki` after Phase 10 commit before starting fresh Chat 3.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 10: URL State Sync & Sticky Mobile Search Summary Bar
+- **Files touched:** Created `src/components/search/useSearchUrlState.ts`, `StickySearchSummary.tsx`, `StickySearchSummary.module.css`, `StickySearchSummary.test.tsx`, `UrlSyncedSearch.tsx`, `UrlSyncedSearch.test.tsx`; updated `SearchBar.tsx`, `weekends.ts`, `Hero.tsx`, `Hero.test.tsx`, and `src/app/page.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (20 files / 70 tests passed), `npm run build` (0 — `/` remains statically prerendered via `<Suspense fallback={<SearchBar />}>`), and `npx impeccable detect src/` (0 findings across 68 files).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP + visual screenshots (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; deep-linked `?from=ROM&to=porto&weekend=2027-01-15_fri-mon&guests=1` hydrated all 4 controls; toggling `2 Sharing` synced URL live with `scrollY: 0`; scrolling past Hero revealed `StickySearchSummary` flush at `top: 64px` with `0px` layout shift, `44px` button height, `tabular-nums`, and `Edit` focused `From`; 0 console/runtime errors).
+- **Decisions/gotchas:** Wrapped `UrlSyncedSearch` (`useSearchParams`) inside `<Suspense fallback={<SearchBar />}>` in `Hero.tsx` for zero-CLS hydration and static prerendering; used `router.replace(..., { scroll: false })` on live edits while preserving unrelated URL filters/sort/deal params, `router.push` on explicit Search submit, and `position: fixed` + `IntersectionObserver` (`rootMargin: "-64px 0px 0px 0px"`) for literal 0px CLS.
+- **Next:** Commit Phase 10, run `npx codesight --wiki`, and start fresh Chat 3 at Phase 11 (Container-Query Weekend Deal Card).
 
 ### Phase 9: Destination (`Anywhere`), Weekend Picker & Traveler Toggle
 - **Files touched:** Created `src/components/search/destination-search.ts`, `DestinationInput.tsx`, `DestinationInput.module.css`, `DestinationInput.test.tsx`, `weekends.ts`, `WeekendPicker.tsx`, `WeekendPicker.module.css`, `WeekendPicker.test.tsx`, `hotel-split.ts`, `TravelerToggle.tsx`, `TravelerToggle.module.css`, `TravelerToggle.test.tsx`; updated `SearchBar.tsx`, `SearchBar.module.css`, `SearchBar.test.tsx`, and `OriginInput.module.css` (`height: 100%` row stretch).

@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { SearchBar, type SearchBarProps } from "@/components/search/SearchBar";
+import { UrlSyncedSearch } from "@/components/search/UrlSyncedSearch";
 import styles from "./Hero.module.css";
 
 export interface HeroProps {
@@ -18,7 +20,13 @@ export function Hero({ searchBarProps }: HeroProps) {
       </div>
 
       <div className={styles.searchWrap}>
-        <SearchBar {...searchBarProps} />
+        {searchBarProps ? (
+          <SearchBar {...searchBarProps} />
+        ) : (
+          <Suspense fallback={<SearchBar />}>
+            <UrlSyncedSearch />
+          </Suspense>
+        )}
       </div>
 
       <p className={styles.coverage}>
