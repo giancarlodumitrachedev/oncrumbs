@@ -1,0 +1,111 @@
+@layer components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    height: 100%;
+    min-height: var(--space-16);
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    background-color: var(--surface-subtle);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .headerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline: var(--space-1);
+    min-width: 0;
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink-secondary);
+    user-select: none;
+  }
+
+  .icon {
+    flex-shrink: 0;
+    color: currentcolor;
+  }
+
+  .splitPreview {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .toggleGroup {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .option,
+  .optionActive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target-min);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .option {
+    background-color: var(--surface-canvas);
+    border-color: var(--border-hairline);
+    color: var(--ink-primary);
+  }
+
+  .optionActive {
+    background-color: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-on-dark);
+  }
+
+  .option:disabled,
+  .optionActive:disabled {
+    opacity: 0.56;
+    cursor: not-allowed;
+  }
+
+  .option:active:not(:disabled),
+  .optionActive:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .field:not([data-disabled="true"]):hover {
+      border-color: var(--border-strong);
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--border-strong);
+    }
+  }
+}

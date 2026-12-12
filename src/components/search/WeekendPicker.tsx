@@ -1,0 +1,276 @@
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import { WEEKEND_WINDOWS, type WeekendWindow } from "@/types/deal";
+import {
+  DEFAULT_WEEKEND_WINDOW,
+  type WeekendId,
+  type WeekendOption,
+} from "@/types/search";
+import {
+  getNextBookableWeekends,
+  parseWeekendIdWindow,
+  WEEKEND_WINDOW_META,
+} from "./weekends";
+import styles from "./WeekendPicker.module.css";
+
+export interface WeekendPickerProps {
+  value?: WeekendId;
+  defaultValue?: WeekendId;
+  window?: WeekendWindow;
+  defaultWindow?: WeekendWindow;
+  onChange?: (option: WeekendOption) => void;
+  referenceDate?: Date | string;
+  disabled?: boolean;
+  label?: string;
+  id?: string;
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={styles.icon}
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4" />
+      <path d="M8 3v4" />
+      <path d="M3 10h18" />
+    </svg>
+  );
+}
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={open ? `${styles.chevron} ${styles.chevronOpen}` : styles.chevron}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+export function WeekendPicker({
+  value,
+  defaultValue,
+  window: controlledWindow,
+  defaultWindow = DEFAULT_WEEKEND_WINDOW,
+  onChange,
+  referenceDate,
+  disabled = false,
+  label = "Dates",
+  id,
+}: WeekendPickerProps) {
+  const generatedId = useId();
+  const triggerId = id ?? `${generatedId}-weekend-trigger`;
+  const popoverId = `${generatedId}-weekend-popover`;
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const initialWindow =
+    controlledWindow ??
+    parseWeekendIdWindow(value ?? defaultValue) ??
+    defaultWindow;
+
+  const [internalWindow, setInternalWindow] =
+    useState<WeekendWindow>(initialWindow);
+  const [internalWeekendId, setInternalWeekendId] = useState<
+    WeekendId | undefined
+  >(defaultValue);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const activeWindow: WeekendWindow =
+    controlledWindow ??
+    (value ? parseWeekendIdWindow(value) : undefined) ??
+    internalWindow;
+
+  const options = useMemo(
+    () => getNextBookableWeekends(activeWindow, referenceDate, 6),
+    [activeWindow, referenceDate],
+  );
+
+  const rawWeekendId = value ?? internalWeekendId;
+  const selectedIndex = useMemo(() => {
+    if (!rawWeekendId) return 0;
+    const found = options.findIndex((option) => option.id === rawWeekendId);
+    return found >= 0 ? found : 0;
+  }, [options, rawWeekendId]);
+
+  const selectedOption = options[selectedIndex] ?? options[0];
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [isOpen]);
+
+  function handleWindowChange(nextWindow: WeekendWindow) {
+    if (disabled) return;
+    if (controlledWindow === undefined) {
+      setInternalWindow(nextWindow);
+    }
+    const nextWeekends = getNextBookableWeekends(nextWindow, referenceDate, 6);
+    const matched = nextWeekends[selectedIndex] ?? nextWeekends[0];
+    if (value === undefined) {
+      setInternalWeekendId(matched.id);
+    }
+    onChange?.(matched);
+  }
+
+  function handleSelectWeekend(option: WeekendOption) {
+    if (disabled) return;
+    if (value === undefined) {
+      setInternalWeekendId(option.id);
+    }
+    if (controlledWindow === undefined) {
+      setInternalWindow(option.window);
+    }
+    onChange?.(option);
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    }
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      data-disabled={disabled ? "true" : undefined}
+      className={styles.root}
+      onKeyDown={handleKeyDown}
+    >
+      <button
+        ref={triggerRef}
+        id={triggerId}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-controls={popoverId}
+        onClick={() => setIsOpen((open) => !open)}
+        className={styles.trigger}
+      >
+        <span className={styles.label}>
+          <CalendarIcon />
+          <span>{label}</span>
+        </span>
+        <span className={styles.valueRow}>
+          <span className={styles.valueText}>{selectedOption.label}</span>
+          <ChevronIcon open={isOpen} />
+        </span>
+      </button>
+
+      <input type="hidden" name="weekend" value={selectedOption.id} />
+      <input type="hidden" name="window" value={selectedOption.window} />
+
+      {isOpen && (
+        <div
+          id={popoverId}
+          role="dialog"
+          aria-label="Choose weekend dates"
+          className={styles.popover}
+        >
+          <div
+            role="radiogroup"
+            aria-label="Weekend window"
+            className={styles.windowGroup}
+          >
+            {WEEKEND_WINDOWS.map((win) => {
+              const isChecked = win === activeWindow;
+              return (
+                <button
+                  key={win}
+                  type="button"
+                  role="radio"
+                  aria-checked={isChecked}
+                  onClick={() => handleWindowChange(win)}
+                  className={
+                    isChecked ? styles.windowTabActive : styles.windowTab
+                  }
+                >
+                  {WEEKEND_WINDOW_META[win].label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="listbox"
+            aria-label="Next 6 bookable weekends"
+            className={styles.weekendGrid}
+          >
+            {options.map((option) => {
+              const isSelected = option.id === selectedOption.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelectWeekend(option)}
+                  className={
+                    isSelected
+                      ? styles.weekendOptionSelected
+                      : styles.weekendOption
+                  }
+                >
+                  <span className={styles.weekendLabel}>{option.label}</span>
+                  <span
+                    className={
+                      isSelected
+                        ? styles.weekendMetaSelected
+                        : styles.weekendMeta
+                    }
+                  >
+                    {option.nights} nights
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

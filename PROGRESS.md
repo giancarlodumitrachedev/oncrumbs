@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 8 / 55
-- **Next Phase:** Phase 9
+- **Current Phase Completed:** 9 / 55
+- **Next Phase:** Phase 10
 - **Active Chat Block:** Chat 2 (Phases 6–10)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` active for Chat 2; refresh before Chat 3 (Phase 11).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 9: Destination (`Anywhere`), Weekend Picker & Traveler Toggle
+- **Files touched:** Created `src/components/search/destination-search.ts`, `DestinationInput.tsx`, `DestinationInput.module.css`, `DestinationInput.test.tsx`, `weekends.ts`, `WeekendPicker.tsx`, `WeekendPicker.module.css`, `WeekendPicker.test.tsx`, `hotel-split.ts`, `TravelerToggle.tsx`, `TravelerToggle.module.css`, `TravelerToggle.test.tsx`; updated `SearchBar.tsx`, `SearchBar.module.css`, `SearchBar.test.tsx`, and `OriginInput.module.css` (`height: 100%` row stretch).
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (18 files / 64 tests passed), `npm run build` (0), and `npx impeccable detect src/` (0 findings across 62 files).
+- **Browser check (360px & 1440px):** Verified via headless Edge CDP + visual screenshots of closed bar and open 6-weekend popover (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; `16px` inputs, `>= 44px` radios/tabs/options, `tabular-nums` on dates/travelers/counts; live interaction selected `Porto (OPO)`, `Fri to Mon` `2026-12-25_fri-mon`, and `1 Solo` updating the hotel-split note; 0 console/runtime errors).
+- **Decisions/gotchas:** Generated bookable weekends strictly in UTC with deterministic month names to avoid SSR/CSR hydration drift; visual review caught a 6px height difference between text inputs and the segmented `TravelerToggle` on desktop, fixed cleanly by stretching all 5 field wrappers to `height: 100%` (`78px` uniform row).
+- **Next:** Commit Phase 9 and begin Phase 10 (URL State Sync & Sticky Mobile Search Summary Bar).
 
 ### Phase 8: Departure Airport Autocomplete (`From`)
 - **Files touched:** Created `src/components/search/origin-search.ts`, `origin-search.test.ts`, `OriginInput.tsx`, `OriginInput.module.css`, `OriginInput.test.tsx`; updated `src/components/search/SearchBar.tsx` and `SearchBar.test.tsx`.
