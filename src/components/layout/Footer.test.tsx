@@ -5,8 +5,14 @@ import { Footer } from "@/components/layout/Footer";
 afterEach(cleanup);
 
 describe("Footer", () => {
-  it("renders the EU independent referral metasearch disclosure", () => {
+  it("renders the EU independent referral metasearch disclosure and rocco-icon.webp lockup", () => {
     render(<Footer />);
+
+    const homeLink = screen.getByRole("link", { name: "OnCrumbs home" });
+    expect(homeLink.querySelector("img")).toHaveAttribute(
+      "src",
+      "/brand/rocco-icon.webp",
+    );
 
     expect(
       screen.getByText(/sends you to independent partners to book each separately/i),

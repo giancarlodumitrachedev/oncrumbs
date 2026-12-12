@@ -4,7 +4,7 @@ import { Inter, Outfit } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
-import { BRAND_ASSETS, SITE_CONFIG } from "@/lib/brand";
+import { SITE_CONFIG } from "@/lib/brand";
 import styles from "./layout.module.css";
 
 const outfit = Outfit({
@@ -40,19 +40,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  icons: {
-    icon: [
-      { url: BRAND_ASSETS.faviconIco.src, sizes: "any" },
-      { url: BRAND_ASSETS.iconSvg.src, type: BRAND_ASSETS.iconSvg.type },
-    ],
-    apple: [
-      {
-        url: BRAND_ASSETS.appleTouchIcon.src,
-        sizes: `${BRAND_ASSETS.appleTouchIcon.width}x${BRAND_ASSETS.appleTouchIcon.height}`,
-        type: BRAND_ASSETS.appleTouchIcon.type,
-      },
-    ],
-  },
   openGraph: {
     type: "website",
     locale: SITE_CONFIG.locale,
@@ -60,20 +47,11 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
-    images: [
-      {
-        url: BRAND_ASSETS.ogDefault.src,
-        width: BRAND_ASSETS.ogDefault.width,
-        height: BRAND_ASSETS.ogDefault.height,
-        alt: BRAND_ASSETS.ogDefault.alt,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
-    images: [BRAND_ASSETS.ogDefault.src],
   },
   robots: {
     index: true,

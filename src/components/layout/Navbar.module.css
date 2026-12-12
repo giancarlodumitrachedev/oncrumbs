@@ -37,22 +37,6 @@
     transform: scale(0.98);
   }
 
-  .mark {
-    width: var(--space-8);
-    height: var(--space-8);
-    flex-shrink: 0;
-    border-radius: var(--radius-sm);
-  }
-
-  .wordmark {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: var(--tracking-display);
-    color: var(--ink-primary);
-  }
-
   .nav {
     min-width: 0;
   }
@@ -99,15 +83,6 @@
   }
 
   @media (width >= 480px) {
-    .mark {
-      width: 36px;
-      height: 36px;
-    }
-
-    .wordmark {
-      font-size: var(--text-xl);
-    }
-
     .navLink {
       padding-inline: var(--space-3);
       font-size: var(--text-base);

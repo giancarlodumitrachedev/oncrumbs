@@ -10,35 +10,16 @@ export const SITE_CONFIG = {
 } as const;
 
 export const BRAND_ASSETS = {
-  roccoMark: {
-    src: "/brand/rocco-mark.svg",
-    width: 64,
-    height: 64,
+  roccoIcon: {
+    src: "/brand/rocco-icon.webp",
+    width: 512,
+    height: 512,
     alt: "Rocco, the OnCrumbs pigeon",
   },
-  logoHorizontal: {
-    src: "/brand/logo-horizontal.svg",
-    width: 212,
-    height: 40,
-    alt: "OnCrumbs",
-  },
-  logoDark: {
-    src: "/brand/logo-dark.svg",
-    width: 212,
-    height: 40,
-    alt: "OnCrumbs",
-  },
-  iconSvg: {
-    src: "/brand/icon.svg",
-    type: "image/svg+xml",
-  },
-  faviconIco: {
-    src: "/favicon.ico",
-  },
-  appleTouchIcon: {
-    src: "/apple-touch-icon.png",
-    width: 180,
-    height: 180,
+  favicon512: {
+    src: "/brand/favicon-512.png",
+    width: 512,
+    height: 512,
     type: "image/png",
   },
   ogDefault: {

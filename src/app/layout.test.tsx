@@ -45,10 +45,11 @@ describe("RootLayout typography, brand assets, and metadata", () => {
     expect(element.props.className).toBe("mock-outfit-var mock-inter-var");
   });
 
-  it("exports OnCrumbs root metadata, icons, Open Graph defaults, and clean viewport", async () => {
+  it("exports OnCrumbs root metadata without manual icons override so Next serves src/app icons", async () => {
     const { metadata, viewport } = await import("@/app/layout");
 
     expect(metadata.metadataBase).toEqual(new URL(SITE_CONFIG.url));
+    expect(metadata.icons).toBeUndefined();
     expect(metadata.title).toEqual({
       default: "OnCrumbs — Travel anywhere on crumbs.",
       template: "%s | OnCrumbs",
@@ -67,6 +68,11 @@ describe("RootLayout typography, brand assets, and metadata", () => {
       themeColor: "#ffffff",
       colorScheme: "light",
     });
+
+    const appDir = path.join(process.cwd(), "src", "app");
+    expect(existsSync(path.join(appDir, "icon.png"))).toBe(true);
+    expect(existsSync(path.join(appDir, "apple-icon.png"))).toBe(true);
+    expect(existsSync(path.join(appDir, "favicon.ico"))).toBe(false);
   });
 
   it("backs every registered brand asset with a real file in public/", () => {

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { BRAND_ASSETS, SITE_CONFIG } from "@/lib/brand";
+import { SITE_CONFIG } from "@/lib/brand";
+import { BrandLockup } from "./BrandLockup";
 import styles from "./Footer.module.css";
 
 const LEGAL_LINKS = [
@@ -72,16 +72,7 @@ export function Footer() {
         <div className={styles.top}>
           <div className={styles.brandCol}>
             <Link href="/" className={styles.brand} aria-label={`${SITE_CONFIG.name} home`}>
-              <Image
-                src={BRAND_ASSETS.roccoMark.src}
-                alt=""
-                width={32}
-                height={32}
-                unoptimized
-                aria-hidden="true"
-                className={styles.mark}
-              />
-              <span className={styles.wordmark}>{SITE_CONFIG.name}</span>
+              <BrandLockup variant="footer" />
             </Link>
 
             <p className={styles.subline}>

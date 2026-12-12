@@ -5,12 +5,15 @@ import { Navbar } from "@/components/layout/Navbar";
 afterEach(cleanup);
 
 describe("Navbar", () => {
-  it("renders the Rocco horizontal lockup linking home", () => {
+  it("renders the Rocco horizontal lockup with rocco-icon.webp linking home", () => {
     render(<Navbar />);
 
     const homeLink = screen.getByRole("link", { name: "OnCrumbs home" });
     expect(homeLink).toHaveAttribute("href", "/");
     expect(homeLink).toHaveTextContent("OnCrumbs");
+
+    const img = homeLink.querySelector("img");
+    expect(img).toHaveAttribute("src", "/brand/rocco-icon.webp");
   });
 
   it("renders exactly 2 primary navigation links (Deals and How it works)", () => {

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { BRAND_ASSETS, SITE_CONFIG } from "@/lib/brand";
+import { SITE_CONFIG } from "@/lib/brand";
+import { BrandLockup } from "./BrandLockup";
 import styles from "./Navbar.module.css";
 
 const NAV_LINKS = [
@@ -13,17 +13,7 @@ export function Navbar() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={`${SITE_CONFIG.name} home`}>
-          <Image
-            src={BRAND_ASSETS.roccoMark.src}
-            alt=""
-            width={36}
-            height={36}
-            unoptimized
-            preload
-            aria-hidden="true"
-            className={styles.mark}
-          />
-          <span className={styles.wordmark}>{SITE_CONFIG.name}</span>
+          <BrandLockup variant="navbar" preload />
         </Link>
 
         <nav aria-label="Primary" className={styles.nav}>
