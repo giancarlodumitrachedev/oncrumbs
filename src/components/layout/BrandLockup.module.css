@@ -2,13 +2,15 @@
   .lockup {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.24em;
     min-width: 0;
+    font-size: var(--text-lg);
+    line-height: 1;
   }
 
   .mark {
-    width: var(--space-8);
-    height: var(--space-8);
+    width: 1.75em;
+    height: 1.75em;
     flex-shrink: 0;
     object-fit: contain;
   }
@@ -21,7 +23,7 @@
 
   .wordmark {
     font-family: var(--font-display);
-    font-size: var(--text-lg);
+    font-size: 1em;
     font-weight: 900;
     line-height: 1;
     letter-spacing: var(--tracking-display);
@@ -29,51 +31,24 @@
   }
 
   .crumbs {
-    width: 11px;
-    height: 11px;
-    margin-left: 2px;
-    margin-bottom: -1px;
+    width: 0.62em;
+    height: 0.62em;
     flex-shrink: 0;
-    overflow: visible;
-  }
-
-  .crumbPrimary,
-  .crumbSecondary {
-    fill: var(--accent-lime);
-  }
-
-  .light .crumbPrimary {
-    stroke: var(--ink-primary);
-    stroke-width: 1.15;
-  }
-
-  .light .crumbSecondary {
-    stroke: var(--ink-primary);
-    stroke-width: 1.05;
+    margin-left: 0.06em;
+    transform: translateY(0.24em);
   }
 
   .dark .wordmark {
     color: var(--ink-on-dark);
   }
 
-  .dark .crumbPrimary,
-  .dark .crumbSecondary {
-    stroke: none;
+  .footer {
+    font-size: var(--text-xl);
   }
 
   @media (width >= 480px) {
-    .navbar .mark {
-      width: 36px;
-      height: 36px;
-    }
-
-    .navbar .wordmark {
-      font-size: var(--text-xl);
-    }
-
-    .navbar .crumbs {
-      width: 12px;
-      height: 12px;
+    .navbar {
+      font-size: var(--text-2xl);
     }
   }
 }
