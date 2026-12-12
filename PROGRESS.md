@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 10 / 55
-- **Next Phase:** Phase 11
-- **Active Chat Block:** Chat 3 (Phases 11–15) — Chat 2 (Phases 6–10) complete
-- **Repo Map Status:** Run `npx codesight --wiki` after Phase 10 commit before starting fresh Chat 3.
+- **Current Phase Completed:** 11 / 55
+- **Next Phase:** Phase 12
+- **Active Chat Block:** Chat 3 (Phases 11–15)
+- **Repo Map Status:** Fresh `.codesight/CODESIGHT.md` active for Chat 3.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 11: Container-Query Weekend Deal Card
+- **Files touched:** Created `src/components/deals/deal-format.ts`, `DealCard.tsx`, `DealCard.module.css`, `DealCard.test.tsx`, `index.ts`, plus 12 optimized `800x500` (16:10) European city travel photos in `public/images/cities/*.jpg` matching existing `mock-deals.ts` paths.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (21 files / 79 tests passed), `npm run build` (0), and `npx impeccable detect src/` (0 findings across 73 files).
+- **Browser check (360px & 1440px):** Verified `DealCard` grid, standalone `260px` compact container, and `/` via headless Edge CDP + visual screenshots (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; Row 1 `Krakow`/`Vienna`/`Porto` aligned to identical `452.3px` height, `footer.top 548.7px`, `btn.top 562.9px`, `44px` button height, and `24.0px` outer row gap; `260px` container stacked footer to `column` with `234px` full-width CTA; photo click hit `<BUTTON>` via stretched `::after`; all photos `1.60` ratio & HTTP 200; 0 console/network errors).
+- **Decisions/gotchas:** Placed `container-type: inline-size` (`container-name: deal-card`) on `.header`/`.math`/`.footer` row slots instead of `.card` so CSS `subgrid` keeps Row 1's 16:10 photo height intact; switched `.media` from `overflow: hidden` to `overflow: clip` + `grid-template-columns: minmax(0, 1fr)` on `.card` to prevent Chromium collapsing standalone non-subgrid `aspect-ratio` rows to `0px`; added deterministic locale-free EUR formatting and graceful IATA photo fallback.
+- **Next:** Commit Phase 11 and begin Phase 12 (`DealsGrid` & Instant Sort Bar).
 
 ### Phase 10: URL State Sync & Sticky Mobile Search Summary Bar
 - **Files touched:** Created `src/components/search/useSearchUrlState.ts`, `StickySearchSummary.tsx`, `StickySearchSummary.module.css`, `StickySearchSummary.test.tsx`, `UrlSyncedSearch.tsx`, `UrlSyncedSearch.test.tsx`; updated `SearchBar.tsx`, `weekends.ts`, `Hero.tsx`, `Hero.test.tsx`, and `src/app/page.test.tsx`.
