@@ -1,0 +1,217 @@
+@layer layout {
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .summaryGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .metaRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+  }
+
+  .count {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-secondary);
+  }
+
+  .freshnessBadge {
+    font-weight: 600;
+  }
+
+  .freshnessInner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .freshnessIcon {
+    flex-shrink: 0;
+    color: var(--ink-secondary);
+  }
+
+  .sortBar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .sortLabel {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+
+  .sortList {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .sortButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .sortButton:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .sortButton[aria-busy="true"] {
+    opacity: 0.78;
+    cursor: progress;
+  }
+
+  .sortButton[aria-pressed="true"] {
+    background-color: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-on-dark);
+  }
+
+  .sortButton:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .toolbarSlot {
+    min-width: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: var(--space-6);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .emptyPanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .emptyTitle {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink-primary);
+  }
+
+  .emptyHint {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sortButton:not([aria-pressed="true"], :disabled):hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    .sortButton[aria-pressed="true"]:not(:disabled):hover {
+      opacity: 0.92;
+    }
+  }
+
+  @media (width >= 768px) {
+    .section {
+      gap: var(--space-6);
+      padding-top: var(--space-6);
+    }
+
+    .header {
+      flex-flow: row wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4) var(--space-6);
+    }
+
+    .sortBar {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .sortLabel {
+      font-size: var(--text-sm);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width >= 960px) {
+    .sortList {
+      flex-wrap: nowrap;
+    }
+  }
+}

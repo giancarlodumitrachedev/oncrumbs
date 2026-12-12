@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 11 / 55
-- **Next Phase:** Phase 12
+- **Current Phase Completed:** 12 / 55
+- **Next Phase:** Phase 13
 - **Active Chat Block:** Chat 3 (Phases 11–15)
 - **Repo Map Status:** Fresh `.codesight/CODESIGHT.md` active for Chat 3.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 12: Weekend Deals Grid & Instant Sort Bar
+- **Files touched:** Created `src/components/deals/deal-sort.ts`, `DealsGrid.tsx`, `DealsGrid.module.css`, `DealsGrid.test.tsx`, `UrlSyncedDealsSection.tsx`, `UrlSyncedDealsSection.test.tsx`; updated `src/components/deals/index.ts`, `src/app/page.tsx`, and `src/app/page.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npm run lint` (0), `npm run lint:css` (0), `npm test` (23 files / 88 tests passed), `npm run build` (0 — `/` stays statically prerendered via `<Suspense fallback={<DealsGrid ... />}>`), and `npx impeccable detect src/` (0 findings across 79 files).
+- **Browser check (360px, 768px & 1440px):** Verified `/` via headless Edge CDP + visual screenshots (`scrollWidth 360 <= 360` at 360px, `753 <= 768` at 768px, `1425 <= 1440` at 1440px; first row of 3 cards visible above 900px fold at `499.5px` with identical `452.3px` heights and `889.6px` CTA tops; `44px` sort buttons with `8px` gap; `tabular-nums` on `6 weekend deals` & `Updated 18m ago`; live clicks updated `?sort=cheapest` & `?sort=rating` with `scrollY: 0`, and toggling `1 Solo` recalculated Porto `€142` -> `€246`; 0 console/network errors).
+- **Decisions/gotchas:** Added deterministic `MOCK_FRESHNESS_REFERENCE_ISO` (`18m` after `MOCK_CACHED_AT`) so static SSR and client hydration render `"Updated 18m ago"` with zero hydration drift; used `flex-flow: row wrap` on `.header` at `>= 768px` (and `nowrap` on `.sortList` at `>= 960px`) so tablet viewports wrap cleanly without squeezing the heading; kept `h1 -> h2 -> h3` outline intact for 0 live `impeccable` heading/contrast warnings.
+- **Next:** Commit Phase 12 and begin Phase 13 (Quality-Floor Filter Bar & Mobile Bottom-Sheet Filters).
 
 ### Phase 11: Container-Query Weekend Deal Card
 - **Files touched:** Created `src/components/deals/deal-format.ts`, `DealCard.tsx`, `DealCard.module.css`, `DealCard.test.tsx`, `index.ts`, plus 12 optimized `800x500` (16:10) European city travel photos in `public/images/cities/*.jpg` matching existing `mock-deals.ts` paths.

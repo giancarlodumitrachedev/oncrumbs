@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 afterEach(cleanup);
 
 describe("HomePage", () => {
-  it("renders the above-the-fold hero heading, sub-line, search bar, and EU coverage note", () => {
+  it("renders the above-the-fold hero, search bar, and weekend deals grid with sort controls", () => {
     render(<HomePage />);
 
     expect(
@@ -36,5 +36,21 @@ describe("HomePage", () => {
             "Live across 50+ European cities, with more routes coming.",
       ),
     ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Weekend deals from Milan" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("6 weekend deals")).toBeInTheDocument();
+    expect(screen.getByText("Updated 18m ago")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Rocco's Value" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Cheapest Total" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Best Hotel Rating" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
   });
 });

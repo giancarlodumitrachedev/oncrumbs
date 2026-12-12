@@ -1,4 +1,9 @@
 export { DealCard, type DealCardProps } from "./DealCard";
+export { DealsGrid, type DealsGridProps } from "./DealsGrid";
+export {
+  UrlSyncedDealsSection,
+  type UrlSyncedDealsSectionProps,
+} from "./UrlSyncedDealsSection";
 export {
   formatDealDates,
   formatDistanceKm,
@@ -9,3 +14,13 @@ export {
   type DealCardBreakdown,
   type DealDateSummary,
 } from "./deal-format";
+export {
+  DEAL_SORT_ITEMS,
+  DEAL_SORT_LABELS,
+  filterDealsByRoute,
+  formatFreshnessLabel,
+  formatResultCount,
+  MOCK_FRESHNESS_REFERENCE_ISO,
+  sortDeals,
+  type DealSortOptionItem,
+} from "./deal-sort";
