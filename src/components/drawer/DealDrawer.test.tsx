@@ -18,7 +18,11 @@ import {
 import { DealCard } from "@/components/deals";
 import { MOCK_DEALS } from "@/data/mock-deals";
 import type { GuestCount, WeekendDeal } from "@/types/deal";
-import { DealDrawer, findDealCardTrigger } from "./index";
+import {
+  DealDrawer,
+  findDealCardTrigger,
+  resetBookingChecklistSession,
+} from "./index";
 
 const KRAKOW_DEAL = MOCK_DEALS.find(
   (deal) => deal.id === "deal-mil-krk-2027-01-15-fri-sun",
@@ -86,6 +90,7 @@ describe("DealDrawer", () => {
   let closeSpy: Mock<(this: HTMLDialogElement, returnValue?: string) => void>;
 
   beforeEach(() => {
+    resetBookingChecklistSession();
     showModalSpy = vi.fn(function (this: HTMLDialogElement) {
       this.setAttribute("open", "");
     });
@@ -97,7 +102,10 @@ describe("DealDrawer", () => {
     HTMLDialogElement.prototype.close = closeSpy;
   });
 
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    resetBookingChecklistSession();
+  });
 
   it("renders city hero photo, per-person vs 2-traveler cost table, flight schedule, partner attribution, and restores focus on Escape", () => {
     render(<DrawerHarness guests={2} />);
@@ -159,7 +167,7 @@ describe("DealDrawer", () => {
     expect(drawer.getByText("OPO to MIL")).toBeInTheDocument();
     expect(drawer.getByText("19:30")).toBeInTheDocument();
 
-    // Hotel options switcher + partner attribution & EU independent-booking notice
+    // Hotel options switcher + partner attribution & pinned 2-step booking checklist
     expect(
       drawer.getByRole("heading", { level: 3, name: "Hotel options" }),
     ).toBeInTheDocument();
@@ -168,12 +176,22 @@ describe("DealDrawer", () => {
     expect(hotelRadios).toHaveLength(3);
     expect(hotelRadios[1]).toHaveAttribute("aria-checked", "true");
     expect(
+      drawer.getByRole("link", {
+        name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      drawer.getByRole("link", {
+        name: /Step 2: Lock Hotel \(€208 on Booking\.com\)/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
       drawer.getByText(
-        "You book flight and hotel separately with each partner. OnCrumbs compares prices and does not sell packages.",
+        "Two separate partner bookings. OnCrumbs does not sell travel packages.",
       ),
     ).toBeInTheDocument();
 
-    // Switching to Budget hotel recalculates headline and cost table live (€38 + €82 = €120 / €240)
+    // Switching to Budget hotel recalculates headline, cost table, and Step 2 CTA live (€38 + €82 = €120 / €240)
     fireEvent.click(hotelRadios[0]);
     expect(hotelRadios[0]).toHaveAttribute("aria-checked", "true");
     expect(within(table).getByText("€82")).toBeInTheDocument();
@@ -183,6 +201,11 @@ describe("DealDrawer", () => {
     expect(
       drawer.getByText("Splits 1 double room (€164) between 2 travelers."),
     ).toBeInTheDocument();
+    expect(
+      drawer.getByRole("link", {
+        name: /Step 2: Lock Hotel \(€164 on Booking\.com\)/i,
+      }),
+    ).toBeInTheDocument();
 
     // Switching to Upgrade hotel recalculates live (€38 + €158 = €196 / €392)
     fireEvent.click(hotelRadios[2]);
@@ -191,6 +214,19 @@ describe("DealDrawer", () => {
     expect(within(table).getByText("€316")).toBeInTheDocument();
     expect(within(table).getByText("€196")).toBeInTheDocument();
     expect(within(table).getByText("€392")).toBeInTheDocument();
+    expect(
+      drawer.getByRole("link", {
+        name: /Step 2: Lock Hotel \(€316 on Booking\.com\)/i,
+      }),
+    ).toBeInTheDocument();
+
+    // Clicking Step 1 marks it Opened in new tab in session state
+    const flightStep = drawer.getByRole("link", {
+      name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+    });
+    fireEvent.click(flightStep);
+    expect(flightStep).toHaveAttribute("data-step-opened", "true");
+    expect(drawer.getByText("Opened in new tab")).toBeInTheDocument();
 
     // Hero image falls back cleanly to IATA tile on load error
     fireEvent.error(heroImg);

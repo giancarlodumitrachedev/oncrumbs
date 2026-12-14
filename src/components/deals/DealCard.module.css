@@ -317,7 +317,7 @@
   }
 
   /* Standard container (360px mobile 1-col = 328px, 1440px 3-col = ~368px) */
-  @container deal-card (width >= 304px) {
+  @container deal-card (width >=304px) {
     .headerInner {
       padding: var(--space-4) var(--space-4) var(--space-2);
     }
@@ -349,7 +349,7 @@
   }
 
   /* Roomy container (wide tablet or 2-column grid cards) */
-  @container deal-card (width >= 420px) {
+  @container deal-card (width >=420px) {
     .city {
       font-size: var(--text-xl);
     }

@@ -107,12 +107,12 @@ export function Sheet({
       const scrollbarWidth = Math.max(0, window.innerWidth - htmlEl.clientWidth);
       const prevHtmlOverflow = htmlEl.style.overflow;
       const prevHtmlScrollbarGutter = htmlEl.style.scrollbarGutter;
-      const prevBodyOverflow = bodyEl.style.overflow;
       const prevBodyPaddingRight = bodyEl.style.paddingRight;
 
+      // Lock root viewport scroll on <html> only (never <body>) so position: sticky
+      // headers inside <body> stay pinned at top: 0 when opened mid-scroll.
       htmlEl.style.overflow = "hidden";
       htmlEl.style.scrollbarGutter = "auto";
-      bodyEl.style.overflow = "hidden";
       if (scrollbarWidth > 0) {
         bodyEl.style.paddingRight = `${scrollbarWidth}px`;
       }
@@ -135,7 +135,6 @@ export function Sheet({
       return () => {
         htmlEl.style.overflow = prevHtmlOverflow;
         htmlEl.style.scrollbarGutter = prevHtmlScrollbarGutter;
-        bodyEl.style.overflow = prevBodyOverflow;
         bodyEl.style.paddingRight = prevBodyPaddingRight;
         if (dialog.open) {
           if (typeof dialog.close === "function") {

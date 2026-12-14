@@ -93,13 +93,13 @@
     overflow-wrap: anywhere;
   }
 
-  @media (width >= 640px) {
+  @media (width >=640px) {
     .separator {
       display: inline;
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >=768px) {
     .banner {
       align-items: center;
       gap: var(--space-4);

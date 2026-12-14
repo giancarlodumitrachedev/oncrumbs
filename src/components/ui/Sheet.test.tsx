@@ -72,7 +72,7 @@ describe("Sheet", () => {
     expect(showModalSpy).toHaveBeenCalledTimes(1);
     expect(document.documentElement.style.overflow).toBe("hidden");
     expect(document.documentElement.style.scrollbarGutter).toBe("auto");
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.body.style.overflow).toBe("");
 
     const dialog = document.querySelector("dialog") as HTMLDialogElement;
     expect(dialog).toHaveAttribute("open");

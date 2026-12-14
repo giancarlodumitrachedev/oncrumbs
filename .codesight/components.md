@@ -1,19 +1,31 @@
 # Components
 
+- **HomeError** [client] — props: error, reset, retry — `src\app\error.tsx`
 - **RootLayout** — `src\app\layout.tsx`
+- **HomeLoading** — `src\app\loading.tsx`
 - **OpenGraphImage** — `src\app\opengraph-image.tsx`
 - **HomePage** — `src\app\page.tsx`
 - **DealCard** [client] — props: deal, guests, onSelect, href, preload, headingAs, loading, disabled, className — `src\components\deals\DealCard.tsx`
+- **DealCardSkeleton** — `src\components\deals\DealCardSkeleton.tsx`
+- **MobileSortSelect** [client] — props: activeSort, onSortChange, disabled — `src\components\deals\deals-toolbar-context.tsx`
 - **DealsGrid** [client] — props: deals, originIata, guests, cachedAt, referenceNow, controlledSort, defaultSort, onSortChange, onSelectDeal, getDealHref — `src\components\deals\DealsGrid.tsx`
-- **UrlSyncedDealsSection** [client] — props: deals, cachedAt, referenceNow, onSelectDeal — `src\components\deals\UrlSyncedDealsSection.tsx`
+- **TrapAlertBanner** — props: alert, guests, className — `src\components\deals\TrapAlertBanner.tsx`
+- **UrlSyncedDealsSection** [client] — props: deals, trapAlerts, cachedAt, referenceNow, onSelectDeal — `src\components\deals\UrlSyncedDealsSection.tsx`
+- **DealDrawer** [client] — props: deal, open, onClose, guests, getReturnFocusElement, headerActions, footer, className — `src\components\drawer\DealDrawer.tsx`
+- **FilterBar** [client] — props: filters, allRouteDeals, guests, onChange, disabled — `src\components\filters\FilterBar.tsx`
+- **FilterSheet** [client] — props: open, onClose, filters, allRouteDeals, guests, onApply — `src\components\filters\FilterSheet.tsx`
 - **Hero** — props: searchBarProps — `src\components\home\Hero.tsx`
+- **HomeRefreshProvider** [client] — `src\components\home\HomeRefreshProvider.tsx`
 - **BrandLockup** — props: variant, tone, preload — `src\components\layout\BrandLockup.tsx`
 - **Footer** — `src\components\layout\Footer.tsx`
 - **Navbar** — `src\components\layout\Navbar.tsx`
-- **DestinationInput** [client] — props: value, defaultValue, onChange, cities, disabled, name, label, placeholder, id — `src\components\search\DestinationInput.tsx`
-- **OriginInput** [client] — props: value, defaultValue, onChange, hubs, disabled, name, label, placeholder, id — `src\components\search\OriginInput.tsx`
+- **DestinationInput** [client] — props: value, defaultValue, onChange, cities, originIata, disabled, name, label, placeholder, id — `src\components\search\DestinationInput.tsx`
+- **OriginInput** [client] — props: value, defaultValue, onChange, hubs, disabled, name, label, placeholder, id, actionRef — `src\components\search\OriginInput.tsx`
 - **SearchBar** [client] — props: controlledValues, initialValues, onValuesChange, onSearch, onGuestsChange, referenceDate, isSearching, disabled, originSlot, destinationSlot — `src\components\search\SearchBar.tsx`
 - **StickySearchSummary** [client] — props: visible, values, onEdit — `src\components\search\StickySearchSummary.tsx`
 - **TravelerToggle** [client] — props: value, defaultValue, onChange, roomTotalEur, disabled, name, label — `src\components\search\TravelerToggle.tsx`
 - **UrlSyncedSearch** [client] — props: referenceDate, onSearch, onSearchCommit — `src\components\search\UrlSyncedSearch.tsx`
 - **WeekendPicker** [client] — props: value, defaultValue, controlledWindow, defaultWindow, onChange, referenceDate, disabled, label, id — `src\components\search\WeekendPicker.tsx`
+- **EmptyState** — props: title, description, pose, poseSize, onAction, actionLabel, secondaryHref, secondaryLabel, headingAs, className — `src\components\states\EmptyState.tsx`
+- **ErrorState** — props: badgeLabel, title, description, digest, pose, poseSize, onRetry, retryLabel, isRetrying, onResetFilters — `src\components\states\ErrorState.tsx`
+- **RoccoPose** — props: pose, size, decorative, alt, preload, className — `src\components\ui\RoccoPose.tsx`

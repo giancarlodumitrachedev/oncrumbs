@@ -7,6 +7,10 @@ import { findAirportHubByIata } from "@/components/search/origin-search";
 import { EmptyState } from "@/components/states";
 import { Badge, Sheet } from "@/components/ui";
 import type { GuestCount, HotelOffer, WeekendDeal } from "@/types/deal";
+import {
+  BookingChecklistFooter,
+  type BookingChecklistFooterProps,
+} from "./BookingChecklistFooter";
 import { getDealDrawerBreakdown } from "./drawer-format";
 import { HotelTierSwitcher } from "./HotelTierSwitcher";
 import styles from "./DealDrawer.module.css";
@@ -32,8 +36,10 @@ export interface DealDrawerProps {
   headerActions?: ReactNode;
   /** Optional custom slot overriding the default HotelTierSwitcher section */
   hotelSlot?: ReactNode;
-  /** Optional pinned footer slot (Phase 19 2-step independent booking panel) */
+  /** Optional pinned footer override (defaults to Phase 19 BookingChecklistFooter) */
   footer?: ReactNode;
+  /** Optional callback fired when the user clicks Step 1 (flight) or Step 2 (hotel) */
+  onBookingStepOpened?: BookingChecklistFooterProps["onStepOpened"];
   /** Optional full custom body override */
   children?: ReactNode;
   className?: string;
@@ -68,6 +74,7 @@ export function DealDrawer({
   headerActions,
   hotelSlot,
   footer,
+  onBookingStepOpened,
   children,
   className,
 }: DealDrawerProps) {
@@ -162,6 +169,18 @@ export function DealDrawer({
     .filter(Boolean)
     .join(" ");
 
+  const resolvedFooter =
+    effectiveDeal && breakdown
+      ? (footer ?? (
+          <BookingChecklistFooter
+            flight={effectiveDeal.flight}
+            hotel={breakdown.hotel}
+            guests={breakdown.guests}
+            onStepOpened={onBookingStepOpened}
+          />
+        ))
+      : undefined;
+
   return (
     <Sheet
       open={open}
@@ -171,7 +190,7 @@ export function DealDrawer({
       description={drawerDescription}
       closeLabel="Close deal details"
       headerActions={effectiveDeal ? headerActions : undefined}
-      footer={effectiveDeal ? footer : undefined}
+      footer={resolvedFooter}
       getReturnFocusElement={resolveReturnFocus}
       className={panelClasses}
     >
@@ -360,10 +379,10 @@ export function DealDrawer({
               </div>
             </section>
 
-            {/* Flight Summary: Cohesive Section Header + Airline/Stops + Outbound/Return Legs */}
+            {/* Flight Summary: Distinct White Section Above Hairline Divider */}
             <section
               aria-labelledby={flightHeadingId}
-              className={styles.section}
+              className={[styles.section, styles.dividedSection].join(" ")}
             >
               <div className={styles.sectionHeaderRow}>
                 <h3 id={flightHeadingId} className={styles.sectionHeading}>
@@ -432,7 +451,7 @@ export function DealDrawer({
             {hotelSlot ?? (
               <section
                 aria-labelledby={hotelHeadingId}
-                className={styles.section}
+                className={[styles.section, styles.dividedSection].join(" ")}
               >
                 <div className={styles.sectionHeaderRow}>
                   <h3 id={hotelHeadingId} className={styles.sectionHeading}>
@@ -453,11 +472,6 @@ export function DealDrawer({
                 />
               </section>
             )}
-
-            <p className={styles.independentNote}>
-              You book flight and hotel separately with each partner. OnCrumbs
-              compares prices and does not sell packages.
-            </p>
           </div>
         )
       ) : (

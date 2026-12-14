@@ -1,4 +1,9 @@
 export {
+  BookingChecklistFooter,
+  resetBookingChecklistSession,
+  type BookingChecklistFooterProps,
+} from "./BookingChecklistFooter";
+export {
   DealDrawer,
   findDealCardTrigger,
   type DealDrawerProps,

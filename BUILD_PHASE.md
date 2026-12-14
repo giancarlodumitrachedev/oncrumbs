@@ -82,11 +82,18 @@
 ### Phase 14: "Rocco's Trap Alert" Inline Callout Component
 - **Read:** `GEMINI.md`, `SPEC.md`, `docs/DESIGN_RULES.md`, `docs/COPY_RULES.md`, `PROGRESS.md`
 - **Build:** Build a compact, scannable `TrapAlertBanner` inserted cleanly into results highlighting the weekend's worst cheap-flight/expensive-hotel trap (e.g., *"Skipped: London — €19 flight, €240/night hotel = €499 total"*) with 2D Rocco shocked icon.
+- **Asset note for Rocco poses:**
+Do NOT draw placeholder SVGs and do NOT reference missing files in `public/brand/rocco-poses/`.
+Create a single `<RoccoPose pose="smug" | "shocked" | "hustling" | "boarding-pass" | "pointing" />` component (backed by a pose-to-path map in `src/lib/rocco-poses.ts`) that points all 5 poses to `/brand/rocco-icon.webp` inside a fixed `1:1` square container for now.
 - **Commit:** `feat(deals): add Rocco TrapAlertBanner exposing cheap-flight hotel traps`
 
 ### Phase 15: Exact-Geometry Loading Skeletons & Rocco Empty/Error States
+- **[DONE EARLY — DO NOT REBUILD]:** Loading skeleton (already implemented and polished; preserve existing skeleton component and only wire it if needed).
 - **Read:** `GEMINI.md`, `docs/DESIGN_RULES.md`, `docs/COPY_RULES.md`, `PROGRESS.md`
 - **Build:** Build `DealCardSkeleton` matching exact pixel height of `DealCard` (zero CLS), plus `EmptyState` and `ErrorState` using 2D Rocco poses and sharp human copy with one-click filter reset.
+- **Asset note for Rocco poses:**
+Do NOT draw placeholder SVGs and do NOT reference missing files in `public/brand/rocco-poses/`.
+Create a single `<RoccoPose pose="smug" | "shocked" | "hustling" | "boarding-pass" | "pointing" />` component (backed by a pose-to-path map in `src/lib/rocco-poses.ts`) that points all 5 poses to `/brand/rocco-icon.webp` inside a fixed `1:1` square container for now.
 - **Commit:** `feat(states): add zero-CLS deal skeletons and Rocco empty/error states`
 
 ---

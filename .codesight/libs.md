@@ -1,5 +1,11 @@
 # Libraries
 
+- `src\lib\rocco-poses.ts`
+  - function getRoccoPoseAsset: (pose) => RoccoPoseAsset
+  - interface RoccoPoseAsset
+  - type RoccoPoseName
+  - const ROCCO_POSES
+  - const ROCCO_POSE_MAP: Readonly<Record<RoccoPoseName, RoccoPoseAsset>>
 - `src\types\deal.ts`
   - function getStayNights: (departDate, returnDate) => number
   - type WeekendWindow
@@ -12,7 +18,7 @@
   - function parseDealsSearchQuery: (input) => DealsSearchParams
   - function parseSearchParamsWithDefaults: (input) => DealsSearchParams
   - function serializeDealsSearchParams: (params) => URLSearchParams
+  - function buildDealsUrl: (pathname, params) => string
   - type DealSortOption
   - type DestinationQuery
-  - type WeekendId
-  - _...21 more_
+  - _...24 more_

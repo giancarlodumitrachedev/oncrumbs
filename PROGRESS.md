@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 18 / 55
-- **Next Phase:** Phase 19
+- **Current Phase Completed:** 19 / 55
+- **Next Phase:** Phase 20
 - **Active Chat Block:** Chat 4 in progress (Phases 16–20)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` ready for refresh at end of Chat 4 (after Phase 20).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 19: 2-Step Independent Booking Checklist & Sticky Footer
+- **Files touched:** Created `src/components/drawer/BookingChecklistFooter.tsx`, `BookingChecklistFooter.module.css`, and `BookingChecklistFooter.test.tsx`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/ui/Sheet.tsx`, `Sheet.module.css`, `Sheet.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (36 files / 142 tests passed), `npm run build` (0 — `/` stays statically prerendered), `npx impeccable detect src/` (0 anti-patterns across 127 files), and live CDP `impeccable detect` on `/?deal=deal-mil-krk-2027-01-15-fri-sun` at `360x800` & `1440x900` (0 findings).
+- **Browser check (`360px` & `1440px` + `200%` zoom):** Verified via headless Edge CDP + screenshots (`scrollWidth 360 <= 360` at 360px, `1440 <= 1440` at 1440px; `navbarTopOpen: 0` & `navbarHeightOpen: 64` mid-scroll at `scrollY: 260` with `backgroundScrolled: false`, `htmlClientWidthOpen: 1440`, `dialogRight: 1440`, `h1ShiftPx: 0`, and `scrollYPreserved: true` on Escape; sticky footer pinned at bottom (`44px` desktop / `54–55px` mobile steps), live Budget switch updated Step 2 to `€136 on Booking.com`, Step 1 click shifted to Warm Oat `#F3F1EE` + `"Opened in new tab"` while elevating Step 2 to `#2D1B3D` and persisting across drawer reopen via `sessionStorage`; `200%` zoom `panelScrollW 360 === 360`, `bodyScrollW 345 === 345`, `footerScrollW 360 === 360`; `0` console/non-prefetch errors).
+- **Decisions/gotchas:** Removed `body.style.overflow = "hidden"` in `Sheet.tsx` (locking `documentElement` only) so sticky `Navbar` stays pinned at `top: 0` mid-scroll while preserving single-scrollbar desktop lock; upgraded `DealDrawer` section rhythm (`32px` outer stack gap, `24px` top-padded `1px` hairline dividers on `Flight summary`/`Hotel options`, `Outfit` `18px` `700` section headings vs right-aligned `12px` partner labels); used React 19 `useSyncExternalStore` over `sessionStorage` keyed by `flight.id`/`hotel.id` with native `target="_blank" rel="noopener noreferrer sponsored"` external links.
+- **Next:** Commit Phase 19 and begin Phase 20 (Shareable Deal Link & Deep-Link State Polish).
 
 ### Phase 18: Top-3 Curated Hotel Switcher (Budget / Value / Upgrade)
 - **Files touched:** Created `src/components/drawer/HotelTierSwitcher.tsx`, `HotelTierSwitcher.module.css`, and `HotelTierSwitcher.test.tsx`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/ui/Sheet.tsx` (+ `Sheet.test.tsx`).

@@ -32,7 +32,7 @@
   .stack {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-8);
     min-width: 0;
   }
 
@@ -116,6 +116,11 @@
     min-width: 0;
   }
 
+  .dividedSection {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-hairline);
+  }
+
   .sectionHeaderRow {
     display: flex;
     flex-wrap: wrap;
@@ -127,13 +132,13 @@
 
   .sectionHeading {
     margin: 0;
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
     font-weight: 700;
-    line-height: 1.45;
-    letter-spacing: var(--tracking-normal);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
     color: var(--ink-primary);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 
   .partnerTag {
@@ -150,11 +155,11 @@
   .totalBanner {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
     min-width: 0;
     padding: var(--space-4);
     background-color: var(--surface-subtle);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
   }
 
@@ -433,15 +438,6 @@
     font-weight: 500;
     line-height: 1.25;
     color: var(--ink-secondary);
-  }
-
-  .independentNote {
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: var(--leading-body);
-    color: var(--ink-secondary);
-    max-width: var(--measure-prose);
-    overflow-wrap: anywhere;
   }
 
   .missingState {
