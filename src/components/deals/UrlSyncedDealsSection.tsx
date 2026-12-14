@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
+import { DealDrawer } from "@/components/drawer";
 import {
   applyDealFilters,
   countActiveCustomFilters,
@@ -102,6 +103,45 @@ export function UrlSyncedDealsSection({
 
   const activeCustomFilterCount = countActiveCustomFilters(activeFilters);
 
+  const activeDealId = params.deal;
+  const isDrawerOpen = Boolean(activeDealId);
+  const activeDeal = useMemo(
+    () =>
+      activeDealId
+        ? (deals.find((candidate) => candidate.id === activeDealId) ?? null)
+        : null,
+    [activeDealId, deals],
+  );
+
+  const handleSelectDeal = useCallback(
+    (deal: WeekendDeal) => {
+      onSelectDeal?.(deal);
+      if (deal.id === params.deal) return;
+      const nextParams = {
+        ...params,
+        deal: deal.id,
+      };
+      const nextUrl = buildDealsUrl(pathname, nextParams);
+      if (params.deal) {
+        router.replace(nextUrl, { scroll: false });
+      } else {
+        router.push(nextUrl, { scroll: false });
+      }
+    },
+    [onSelectDeal, params, pathname, router],
+  );
+
+  const handleCloseDrawer = useCallback(() => {
+    if (!params.deal) return;
+    const nextParams = {
+      ...params,
+      deal: undefined,
+    };
+    const nextQuery = serializeDealsSearchParams(nextParams).toString();
+    if (nextQuery === queryString) return;
+    router.replace(buildDealsUrl(pathname, nextParams), { scroll: false });
+  }, [params, pathname, queryString, router]);
+
   const handleSortChange = useCallback(
     (nextSort: DealSortOption) => {
       if (nextSort === params.sort) return;
@@ -147,32 +187,40 @@ export function UrlSyncedDealsSection({
   const isRefreshing = refresh?.isRefreshing ?? false;
 
   return (
-    <DealsGrid
-      deals={filteredDeals}
-      originIata={params.from}
-      guests={params.guests}
-      cachedAt={effectiveCachedAt}
-      referenceNow={effectiveReferenceNow}
-      sort={params.sort}
-      onSortChange={handleSortChange}
-      onSelectDeal={onSelectDeal}
-      isLoading={isRefreshing}
-      onRefresh={refresh?.triggerRefresh}
-      activeFilterCount={activeCustomFilterCount}
-      activeFilters={activeFilters}
-      trapAlert={worstTrapAlert}
-      onResetFilters={
-        activeCustomFilterCount > 0 ? handleResetFilters : undefined
-      }
-      toolbarSlot={
-        <FilterBar
-          filters={activeFilters}
-          allRouteDeals={routeDeals}
-          guests={params.guests}
-          onChange={handleFiltersChange}
-          disabled={isRefreshing}
-        />
-      }
-    />
+    <>
+      <DealsGrid
+        deals={filteredDeals}
+        originIata={params.from}
+        guests={params.guests}
+        cachedAt={effectiveCachedAt}
+        referenceNow={effectiveReferenceNow}
+        sort={params.sort}
+        onSortChange={handleSortChange}
+        onSelectDeal={handleSelectDeal}
+        isLoading={isRefreshing}
+        onRefresh={refresh?.triggerRefresh}
+        activeFilterCount={activeCustomFilterCount}
+        activeFilters={activeFilters}
+        trapAlert={worstTrapAlert}
+        onResetFilters={
+          activeCustomFilterCount > 0 ? handleResetFilters : undefined
+        }
+        toolbarSlot={
+          <FilterBar
+            filters={activeFilters}
+            allRouteDeals={routeDeals}
+            guests={params.guests}
+            onChange={handleFiltersChange}
+            disabled={isRefreshing}
+          />
+        }
+      />
+      <DealDrawer
+        deal={activeDeal}
+        open={isDrawerOpen}
+        guests={params.guests}
+        onClose={handleCloseDrawer}
+      />
+    </>
   );
 }

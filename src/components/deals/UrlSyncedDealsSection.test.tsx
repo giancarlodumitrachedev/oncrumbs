@@ -1,19 +1,37 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UrlSyncedDealsSection } from "@/components/deals";
 
 const mockReplace = vi.fn();
+const mockPush = vi.fn();
 let mockSearchParamsString = "";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(mockSearchParamsString),
-  useRouter: () => ({ replace: mockReplace, push: vi.fn() }),
+  useRouter: () => ({ replace: mockReplace, push: mockPush }),
   usePathname: () => "/",
 }));
 
 beforeEach(() => {
   mockSearchParamsString = "";
   mockReplace.mockReset();
+  mockPush.mockReset();
+  HTMLDialogElement.prototype.showModal = vi.fn(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function (
+    this: HTMLDialogElement,
+  ) {
+    this.removeAttribute("open");
+  });
 });
 
 afterEach(cleanup);
@@ -132,5 +150,62 @@ describe("UrlSyncedDealsSection", () => {
     expect(
       screen.queryByRole("complementary", { name: "Rocco's Trap Alert" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("pushes ?deal=<id> when clicking a DealCard and hydrates/closes deep-linked DealDrawer preserving other params", () => {
+    const onSelectDeal = vi.fn();
+    mockSearchParamsString = "adults=1&sort=rating";
+
+    const { rerender } = render(
+      <UrlSyncedDealsSection onSelectDeal={onSelectDeal} />,
+    );
+
+    // Click Porto card -> pushes ?adults=1&sort=rating&deal=deal-mil-opo-2027-01-15-fri-sun
+    fireEvent.click(
+      screen.getByRole("button", { name: "View Deal: Porto, €246 total" }),
+    );
+    expect(onSelectDeal).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(
+      "/?adults=1&sort=rating&deal=deal-mil-opo-2027-01-15-fri-sun",
+      { scroll: false },
+    );
+
+    // Deep-linked URL opens DealDrawer immediately with matching solo total (€246)
+    mockSearchParamsString =
+      "adults=1&sort=rating&deal=deal-mil-opo-2027-01-15-fri-sun";
+    rerender(<UrlSyncedDealsSection onSelectDeal={onSelectDeal} />);
+
+    const drawerHeading = screen.getByRole("heading", {
+      level: 2,
+      name: "Porto, Portugal",
+    });
+    const dialog = drawerHeading.closest("dialog") as HTMLDialogElement;
+    expect(dialog).toHaveAttribute("open");
+    expect(within(dialog).getByText("€246")).toBeInTheDocument();
+
+    // Closing drawer strips ONLY deal via router.replace, keeping adults=1&sort=rating
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(mockReplace).toHaveBeenCalledWith("/?adults=1&sort=rating", {
+      scroll: false,
+    });
+
+    // Closing a bare deep-link /?deal=<id> returns cleanly to bare /
+    mockReplace.mockReset();
+    mockSearchParamsString = "deal=deal-mil-opo-2027-01-15-fri-sun";
+    rerender(<UrlSyncedDealsSection />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close deal details" }),
+    );
+    expect(mockReplace).toHaveBeenCalledWith("/", { scroll: false });
+
+    // Unknown deep-linked deal ID renders missing-deal fallback and Back to deals clears URL
+    mockReplace.mockReset();
+    mockSearchParamsString = "deal=nonexistent-deal-999";
+    rerender(<UrlSyncedDealsSection />);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Deal not found" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back to deals" }));
+    expect(mockReplace).toHaveBeenCalledWith("/", { scroll: false });
   });
 });

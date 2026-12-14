@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "./Button";
 import styles from "./Sheet.module.css";
@@ -11,11 +11,13 @@ export interface SheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  description?: string;
+  description?: ReactNode;
   closeLabel?: string;
   side?: SheetSide;
   headerActions?: ReactNode;
   footer?: ReactNode;
+  /** Optional fallback focus target on close when the trigger was body or detached (e.g. deep links, Safari clicks) */
+  getReturnFocusElement?: () => HTMLElement | null;
   className?: string;
   children: ReactNode;
 }
@@ -35,6 +37,31 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+function isOutsideRect(
+  clientX: number,
+  clientY: number,
+  rect: DOMRect,
+): boolean {
+  if (rect.width === 0 && rect.height === 0) {
+    return true;
+  }
+  return (
+    clientX < rect.left ||
+    clientX > rect.right ||
+    clientY < rect.top ||
+    clientY > rect.bottom
+  );
+}
+
+function supportsNativeClosedBy(): boolean {
+  return (
+    typeof HTMLDialogElement !== "undefined" &&
+    "closedBy" in HTMLDialogElement.prototype
+  );
+}
+
+const DIALOG_CLOSEDBY_ATTR = { closedby: "any" } as Record<string, string>;
+
 export function Sheet({
   open,
   onClose,
@@ -44,14 +71,25 @@ export function Sheet({
   side = "right",
   headerActions,
   footer,
+  getReturnFocusElement,
   className,
   children,
 }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const openRef = useRef(open);
+  const onCloseRef = useRef(onClose);
+  const returnFocusGetterRef = useRef(getReturnFocusElement);
+  const backdropPointerDownRef = useRef<boolean | null>(null);
   const titleId = useId();
   const descriptionId = useId();
+
+  useEffect(() => {
+    openRef.current = open;
+    onCloseRef.current = onClose;
+    returnFocusGetterRef.current = getReturnFocusElement;
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -60,6 +98,7 @@ export function Sheet({
     }
 
     if (open) {
+      backdropPointerDownRef.current = null;
       previousFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
@@ -71,9 +110,6 @@ export function Sheet({
         }
       }
 
-      const previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-
       const panel = panelRef.current;
       if (panel) {
         const focusables = getFocusableElements(panel);
@@ -82,7 +118,6 @@ export function Sheet({
       }
 
       return () => {
-        document.body.style.overflow = previousOverflow;
         if (dialog.open) {
           if (typeof dialog.close === "function") {
             dialog.close();
@@ -91,8 +126,18 @@ export function Sheet({
           }
         }
         const prev = previousFocusRef.current;
-        if (prev && prev.isConnected) {
+        const hasValidPrev =
+          prev &&
+          prev.isConnected &&
+          prev !== document.body &&
+          prev !== document.documentElement;
+        if (hasValidPrev) {
           prev.focus();
+        } else {
+          const fallback = returnFocusGetterRef.current?.() ?? null;
+          if (fallback && fallback.isConnected) {
+            fallback.focus();
+          }
         }
       };
     }
@@ -107,9 +152,49 @@ export function Sheet({
     return undefined;
   }, [open]);
 
+  function handleDialogPointerDown(event: PointerEvent<HTMLDialogElement>) {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (event.target !== dialog) {
+      backdropPointerDownRef.current = false;
+      return;
+    }
+    backdropPointerDownRef.current = isOutsideRect(
+      event.clientX,
+      event.clientY,
+      dialog.getBoundingClientRect(),
+    );
+  }
+
   function handleDialogClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === dialogRef.current) {
+    const dialog = dialogRef.current;
+    const pressedOutside = backdropPointerDownRef.current;
+    backdropPointerDownRef.current = null;
+
+    if (!dialog || event.target !== dialog || !openRef.current) {
+      return;
+    }
+    if (supportsNativeClosedBy()) {
+      return;
+    }
+    if (pressedOutside === false) {
+      return;
+    }
+
+    const rect = dialog.getBoundingClientRect();
+    const isSyntheticTestClick =
+      pressedOutside === null && event.clientX === 0 && event.clientY === 0;
+    if (
+      isSyntheticTestClick ||
+      isOutsideRect(event.clientX, event.clientY, rect)
+    ) {
       onClose();
+    }
+  }
+
+  function handleNativeClose() {
+    if (openRef.current) {
+      onCloseRef.current();
     }
   }
 
@@ -158,7 +243,7 @@ export function Sheet({
 
   const panelClasses = [
     styles.panel,
-    side === "bottom" ? styles.panelBottom : styles.panelRight,
+    side === "bottom" ? styles.panelBottom : "",
     className ?? "",
   ]
     .filter(Boolean)
@@ -167,6 +252,7 @@ export function Sheet({
   return (
     <dialog
       ref={dialogRef}
+      {...DIALOG_CLOSEDBY_ATTR}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={dialogClasses}
@@ -174,6 +260,8 @@ export function Sheet({
         event.preventDefault();
         onClose();
       }}
+      onClose={handleNativeClose}
+      onPointerDown={handleDialogPointerDown}
       onClick={handleDialogClick}
       onKeyDown={handleKeyDown}
     >

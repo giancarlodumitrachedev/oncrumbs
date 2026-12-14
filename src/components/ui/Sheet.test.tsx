@@ -1,19 +1,35 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from "vitest";
 import { Button, Sheet } from "@/components/ui";
 
-function SheetHarness() {
+function SheetHarness({
+  getReturnFocusElement,
+}: {
+  getReturnFocusElement?: () => HTMLElement | null;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
     <div>
       <Button onClick={() => setOpen(true)}>Open sheet</Button>
+      <Button variant="ghost" id="fallback-target">
+        Fallback target
+      </Button>
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
         title="Filters"
         description="Narrow down weekend results."
+        getReturnFocusElement={getReturnFocusElement}
         footer={<Button onClick={() => setOpen(false)}>Apply filters</Button>}
       >
         <Button variant="ghost">Direct flights</Button>
@@ -43,7 +59,7 @@ describe("Sheet", () => {
     document.body.style.overflow = "";
   });
 
-  it("opens via native showModal, links aria-labelledby, traps Tab focus, and restores focus on close", () => {
+  it("opens via native showModal with closedby=any, links aria attributes, traps Tab focus, leaves body overflow untouched, and restores focus on close", () => {
     render(<SheetHarness />);
 
     const trigger = screen.getByRole("button", { name: "Open sheet" });
@@ -51,9 +67,11 @@ describe("Sheet", () => {
     fireEvent.click(trigger);
 
     expect(showModalSpy).toHaveBeenCalledTimes(1);
+    expect(document.body.style.overflow).toBe("");
 
     const dialog = document.querySelector("dialog") as HTMLDialogElement;
     expect(dialog).toHaveAttribute("open");
+    expect(dialog).toHaveAttribute("closedby", "any");
     expect(dialog).toHaveAttribute("aria-labelledby");
     expect(dialog).toHaveAttribute("aria-describedby");
 
@@ -76,14 +94,49 @@ describe("Sheet", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("closes when clicking the dialog backdrop", () => {
+  it("closes on backdrop click and native close events, while ignoring drags starting inside the panel", () => {
     render(<SheetHarness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Open sheet" }));
     const dialog = document.querySelector("dialog") as HTMLDialogElement;
     expect(dialog).toHaveAttribute("open");
 
+    // Dragging from inside panel onto backdrop must not dismiss
+    const innerBtn = screen.getByRole("button", { name: "Direct flights" });
+    fireEvent.pointerDown(innerBtn);
+    fireEvent.click(dialog);
+    expect(dialog).toHaveAttribute("open");
+
+    // Direct click on backdrop closes
     fireEvent.click(dialog);
     expect(dialog).not.toHaveAttribute("open");
+
+    // Reopen and verify native close event (e.g. closedby="any" or mobile back gesture) syncs state
+    fireEvent.click(screen.getByRole("button", { name: "Open sheet" }));
+    expect(dialog).toHaveAttribute("open");
+    fireEvent(dialog, new Event("close"));
+    expect(dialog).not.toHaveAttribute("open");
+  });
+
+  it("uses getReturnFocusElement fallback when opened without a focused trigger", () => {
+    render(
+      <SheetHarness
+        getReturnFocusElement={() =>
+          document.getElementById("fallback-target") as HTMLElement | null
+        }
+      />,
+    );
+
+    // Simulate deep-link / Safari click where document.activeElement remains document.body
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    fireEvent.click(screen.getByRole("button", { name: "Open sheet" }));
+
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog).toHaveAttribute("open");
+
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Fallback target" }),
+    );
   });
 });

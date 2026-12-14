@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 15 / 55
-- **Next Phase:** Phase 16
-- **Active Chat Block:** Chat 3 complete (Phases 11–15) — start fresh Chat 4 at Phase 16 after refreshing `npx codesight --wiki`
-- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` before starting Chat 4.
+- **Current Phase Completed:** 16 / 55
+- **Next Phase:** Phase 17
+- **Active Chat Block:** Chat 4 in progress (Phases 16–20)
+- **Repo Map Status:** `.codesight/CODESIGHT.md` ready for refresh at end of Chat 4 (after Phase 20).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 16: Split-Booking Drawer Shell (Desktop Slide-Over + Mobile Sheet)
+- **Files touched:** Created `src/components/drawer/` (`DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`); refined `src/components/ui/Sheet.tsx` (+ CSS/test) for native `<dialog closedby="any">`, `:modal`/`::backdrop` `overscroll-behavior: contain`, and deep-link focus-return fallback; wired `DealDrawer` + `?deal=<id>` deep-linking in `src/components/deals/UrlSyncedDealsSection.tsx` (+ test).
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (33 files / 132 tests passed), `npm run build` (0 — `/` stays statically prerendered), `npx impeccable detect src/` (0 anti-patterns across 119 files), and live CDP `impeccable detect` on `/?deal=deal-mil-opo-2027-01-15-fri-sun` at `360x800` & `1440x900` (0 findings).
+- **Browser check (`360px` & `1440px` + `200%` zoom):** Verified via headless Edge CDP + screenshots (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; `480x900` desktop right slide-over & `360x800` `100dvh` mobile sheet with `env(safe-area-inset-bottom)` and `overscroll-behavior: contain` without mutating `body.style.overflow`; `44x44px` close button; `tabular-nums` verified on all prices/dates/ratings; Escape, backdrop light-dismiss, Back button, `?adults=1&deal=...` solo hydration, missing-deal Rocco fallback, and `FilterSheet` regression all passed with `0` console errors; `200%` text zoom `panelScrollW 360 === panelClientW 360`).
+- **Decisions/gotchas:** Sized `<dialog>` directly to the sheet box so native `closedby="any"` and `dialog::backdrop` scroll containment apply on the outer backdrop while preserving pointer-drag-safe fallback for Safari/jsdom; tracked `lastDealIdRef` so closing a deep-linked `?deal=<id>` restores focus to `[data-deal-id]`'s `View Deal` button even as `deal` transitions to `null`; hid `.metaSep` below `420px` after mobile screenshot review caught a trailing dot wrap.
+- **Next:** Commit Phase 16 and begin Phase 17 (Transparent Total-Cost Breakdown & Flight Summary inside `DealDrawer`).
 
 ### Phase 15: Exact-Geometry Loading Skeletons & Rocco Empty/Error States
 - **Files touched:** Created `src/components/states/` (`EmptyState.tsx`, `ErrorState.tsx`, `StatePanel.module.css`, tests, `index.ts`), `src/app/error.tsx` (+ CSS/test), and `src/components/deals/DealCardSkeleton.test.tsx`; updated `src/components/deals/DealsGrid.tsx` (+ CSS/test) while preserving existing Phase 13 `DealCardSkeleton` untouched.
