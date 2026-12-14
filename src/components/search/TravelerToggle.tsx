@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { GuestCount } from "@/types/deal";
-import { DEFAULT_GUESTS } from "@/types/search";
+import { DEFAULT_GUESTS, SEARCH_QUERY_KEYS } from "@/types/search";
 import { calculatePerPersonHotelEur } from "./hotel-split";
 import styles from "./TravelerToggle.module.css";
 
@@ -49,7 +49,7 @@ export function TravelerToggle({
   onChange,
   roomTotalEur,
   disabled = false,
-  name = "guests",
+  name = SEARCH_QUERY_KEYS.guests,
   label = "Travelers",
 }: TravelerToggleProps) {
   const generatedId = useId();

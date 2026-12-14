@@ -69,7 +69,7 @@ export function UrlSyncedSearch({
   }, []);
 
   function handleValuesChange(next: SearchBarValues) {
-    updateValues(next, { history: "replace" });
+    updateValues(next);
   }
 
   function handleSearch(next: SearchBarValues) {

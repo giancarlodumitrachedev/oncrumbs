@@ -14,7 +14,11 @@ import {
 } from "react";
 import { MOCK_DESTINATIONS } from "@/data/mock-deals";
 import type { CityDestination } from "@/types/deal";
-import { ANYWHERE_DESTINATION, type DestinationQuery } from "@/types/search";
+import {
+  ANYWHERE_DESTINATION,
+  SEARCH_QUERY_KEYS,
+  type DestinationQuery,
+} from "@/types/search";
 import {
   findDestinationCity,
   formatDestinationLabel,
@@ -91,7 +95,7 @@ export function DestinationInput({
   cities = MOCK_DESTINATIONS,
   originIata,
   disabled = false,
-  name = "to",
+  name = SEARCH_QUERY_KEYS.to,
   label = "Where",
   placeholder = "Anywhere in Europe",
   id,

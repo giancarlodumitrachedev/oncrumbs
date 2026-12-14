@@ -19,8 +19,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("UrlSyncedDealsSection", () => {
-  it("hydrates route, guests, and sort from URL query parameters", () => {
-    mockSearchParamsString = "from=LON&guests=1&sort=rating";
+  it("hydrates route, travelers, and sort from short URL query parameters", () => {
+    mockSearchParamsString = "from=LON&adults=1&sort=rating";
 
     render(<UrlSyncedDealsSection />);
 
@@ -41,30 +41,22 @@ describe("UrlSyncedDealsSection", () => {
     expect(cities).toEqual(["Prague", "Gdansk", "Seville"]);
   });
 
-  it("syncs sort clicks to the URL via router.replace without scrolling while preserving unrelated params", () => {
-    mockSearchParamsString =
-      "from=MIL&to=ANYWHERE&weekend=2027-01-15_fri-sun&guests=2&directOnly=true";
+  it("syncs sort clicks to short keys via router.replace without emitting default params", () => {
+    mockSearchParamsString = "date=2027-01-15_fri-sun&direct=1";
 
     render(<UrlSyncedDealsSection />);
 
     fireEvent.click(screen.getByRole("radio", { name: "Cheapest Total" }));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
-    const [nextUrl, navOptions] = mockReplace.mock.calls[0] as [
-      string,
-      { scroll: boolean },
-    ];
-    expect(navOptions).toEqual({ scroll: false });
-
-    const parsed = new URLSearchParams(nextUrl.split("?")[1]);
-    expect(parsed.get("from")).toBe("MIL");
-    expect(parsed.get("weekend")).toBe("2027-01-15_fri-sun");
-    expect(parsed.get("directOnly")).toBe("true");
-    expect(parsed.get("sort")).toBe("cheapest");
+    expect(mockReplace).toHaveBeenCalledWith(
+      "/?date=2027-01-15_fri-sun&direct=1&sort=cheapest",
+      { scroll: false },
+    );
   });
 
-  it("applies URL quality-floor filters, syncs chip clicks to URL, and resets empty filtered results", () => {
-    mockSearchParamsString = "from=MIL&guests=2&maxBudget=200";
+  it("applies short URL filters, updates short keys on chip toggle, and resets cleanly to bare /", () => {
+    mockSearchParamsString = "max=200";
 
     const { rerender } = render(<UrlSyncedDealsSection />);
 
@@ -74,21 +66,22 @@ describe("UrlSyncedDealsSection", () => {
       screen.getByRole("button", { name: "Under €200" }),
     ).toHaveAttribute("aria-pressed", "true");
 
-    // Clicking Hotel 8.5+ updates URL via router.replace without scrolling
+    // Clicking Hotel 8.5+ updates URL with short keys only
     fireEvent.click(screen.getByRole("button", { name: "Hotel 8.5+" }));
     expect(mockReplace).toHaveBeenCalledTimes(1);
-    const [nextUrl, navOptions] = mockReplace.mock.calls[0] as [
-      string,
-      { scroll: boolean },
-    ];
-    expect(navOptions).toEqual({ scroll: false });
-    const parsed = new URLSearchParams(nextUrl.split("?")[1]);
-    expect(parsed.get("minRating")).toBe("8.5");
-    expect(parsed.get("maxBudget")).toBe("200");
+    expect(mockReplace).toHaveBeenCalledWith("/?rating=8.5&max=200", {
+      scroll: false,
+    });
 
-    // Strict filter combo yielding 0 deals (1 Solo + Under €200) exposes Reset filters button
+    // Clicking Reset on default origin/travelers returns cleanly to bare `/`
     mockReplace.mockReset();
-    mockSearchParamsString = "from=MIL&guests=1&maxBudget=200";
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    expect(mockReplace).toHaveBeenCalledWith("/", { scroll: false });
+
+    // Strict filter combo yielding 0 deals (1 Solo + Under €200) exposes Reset filters preserving adults=1
+    mockReplace.mockReset();
+    mockSearchParamsString = "adults=1&max=200";
     rerender(<UrlSyncedDealsSection />);
 
     expect(screen.getByText("0 weekend deals")).toBeInTheDocument();
@@ -101,14 +94,26 @@ describe("UrlSyncedDealsSection", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
     expect(mockReplace).toHaveBeenCalledTimes(1);
-    const [resetUrl] = mockReplace.mock.calls[0] as [string];
-    const resetParams = new URLSearchParams(resetUrl.split("?")[1]);
-    expect(resetParams.get("maxBudget")).toBeNull();
-    expect(resetParams.get("extremeBudget")).toBeNull();
+    expect(mockReplace).toHaveBeenCalledWith("/?adults=1", { scroll: false });
   });
 
-  it("renders the route-matched TrapAlertBanner and adapts math to solo vs destination queries", () => {
-    mockSearchParamsString = "from=MIL&guests=1";
+  it("recovers silently to default Milan state when query parameters are malformed", () => {
+    mockSearchParamsString =
+      "from=INVALID&adults=99&max=-10&rating=99&direct=maybe&sort=unknown";
+
+    render(<UrlSyncedDealsSection />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Weekend deals from Milan" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("6 weekend deals")).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Rocco's Value" }),
+    ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("renders the route-matched TrapAlertBanner and adapts math to solo vs destination short queries", () => {
+    mockSearchParamsString = "adults=1";
     const { rerender } = render(<UrlSyncedDealsSection />);
 
     expect(
@@ -117,12 +122,12 @@ describe("UrlSyncedDealsSection", () => {
     expect(screen.getByText("Skipped: London.")).toBeInTheDocument();
     expect(screen.getByText("€499 total.")).toBeInTheDocument();
 
-    mockSearchParamsString = "from=MIL&to=amsterdam&guests=2";
+    mockSearchParamsString = "to=amsterdam";
     rerender(<UrlSyncedDealsSection />);
     expect(screen.getByText("Skipped: Amsterdam.")).toBeInTheDocument();
     expect(screen.getByText("€244 per person.")).toBeInTheDocument();
 
-    mockSearchParamsString = "from=LON&guests=2";
+    mockSearchParamsString = "from=LON";
     rerender(<UrlSyncedDealsSection />);
     expect(
       screen.queryByRole("complementary", { name: "Rocco's Trap Alert" }),

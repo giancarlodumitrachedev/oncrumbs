@@ -12,6 +12,7 @@ import {
 import { WEEKEND_WINDOWS, type WeekendWindow } from "@/types/deal";
 import {
   DEFAULT_WEEKEND_WINDOW,
+  SEARCH_QUERY_KEYS,
   type WeekendId,
   type WeekendOption,
 } from "@/types/search";
@@ -329,8 +330,16 @@ export function WeekendPicker({
         </span>
       </button>
 
-      <input type="hidden" name="weekend" value={selectedOption.id} />
-      <input type="hidden" name="window" value={selectedOption.window} />
+      <input
+        type="hidden"
+        name={SEARCH_QUERY_KEYS.weekend}
+        value={selectedOption.id}
+      />
+      <input
+        type="hidden"
+        name={SEARCH_QUERY_KEYS.window}
+        value={selectedOption.window}
+      />
 
       {isOpen && (
         <div

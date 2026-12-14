@@ -5,6 +5,7 @@ import {
   IataCodeSchema,
   IsoDateSchema,
   IsoDateTimeSchema,
+  QUALITY_FLOOR_MAX_DISTANCE_KM,
   QUALITY_FLOOR_MIN_RATING,
   TrapAlertSchema,
   WeekendDealSchema,
@@ -79,6 +80,28 @@ export const DealsSearchParamsSchema = z.object({
 });
 export type DealsSearchParams = z.infer<typeof DealsSearchParamsSchema>;
 
+/**
+ * Single source of truth for short, human-readable URL query parameter keys.
+ * Default values are always omitted on serialization so default load stays at `/`.
+ */
+export const SEARCH_QUERY_KEYS = {
+  from: "from",
+  to: "to",
+  weekend: "date",
+  window: "win",
+  guests: "adults",
+  directOnly: "direct",
+  minRating: "rating",
+  maxBudget: "max",
+  maxDistanceKm: "km",
+  extremeBudget: "extreme",
+  sort: "sort",
+  deal: "deal",
+} as const satisfies Record<keyof DealsSearchParams, string>;
+
+export type SearchQueryKey =
+  (typeof SEARCH_QUERY_KEYS)[keyof typeof SEARCH_QUERY_KEYS];
+
 export const DEFAULT_SEARCH_PARAMS: DealsSearchParams = {
   from: DEFAULT_ORIGIN_IATA,
   to: ANYWHERE_DESTINATION,
@@ -95,7 +118,7 @@ export type RawSearchQueryInput = URLSearchParams | RawQueryRecord;
 
 function readQueryValue(
   input: RawSearchQueryInput,
-  key: string,
+  key: SearchQueryKey,
 ): string | undefined {
   if (input instanceof URLSearchParams) {
     const value = input.get(key);
@@ -114,8 +137,8 @@ const QueryBooleanSchema = z.preprocess((value) => {
   if (typeof value === "string") {
     const normalized = value.trim().toLowerCase();
     if (normalized === "") return undefined;
-    if (normalized === "true" || normalized === "1") return true;
-    if (normalized === "false" || normalized === "0") return false;
+    if (normalized === "1" || normalized === "true") return true;
+    if (normalized === "0" || normalized === "false") return false;
   }
   return value;
 }, z.boolean().optional());
@@ -181,15 +204,17 @@ const QuerySortSchema = z.preprocess((value) => {
   return trimmed === "" ? undefined : trimmed;
 }, DealSortOptionSchema.optional());
 
+const QueryWeekendSchema = z.preprocess((value) => {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim().toLowerCase();
+  return trimmed === "" ? undefined : trimmed;
+}, WeekendIdSchema.optional());
+
 export const DealsSearchQuerySchema = z
   .object({
     from: QueryFromSchema,
     to: QueryToSchema,
-    weekend: z.preprocess((value) => {
-      if (typeof value !== "string") return value;
-      const trimmed = value.trim().toLowerCase();
-      return trimmed === "" ? undefined : trimmed;
-    }, WeekendIdSchema.optional()),
+    weekend: QueryWeekendSchema,
     window: QueryWindowSchema,
     guests: QueryGuestsSchema,
     directOnly: QueryBooleanSchema,
@@ -208,19 +233,24 @@ export const DealsSearchQuerySchema = z
     const windowFromWeekend = parsed.weekend
       ? (parsed.weekend.split("_")[1] as WeekendWindow)
       : undefined;
+    const extremeBudget =
+      parsed.extremeBudget ?? DEFAULT_SEARCH_PARAMS.extremeBudget;
+    const defaultMinRating = extremeBudget
+      ? 0
+      : DEFAULT_SEARCH_PARAMS.minRating;
 
     return {
       from: parsed.from ?? DEFAULT_SEARCH_PARAMS.from,
       to: parsed.to ?? DEFAULT_SEARCH_PARAMS.to,
       weekend: parsed.weekend,
-      window: parsed.window ?? windowFromWeekend ?? DEFAULT_SEARCH_PARAMS.window,
+      window:
+        parsed.window ?? windowFromWeekend ?? DEFAULT_SEARCH_PARAMS.window,
       guests: parsed.guests ?? DEFAULT_SEARCH_PARAMS.guests,
       directOnly: parsed.directOnly ?? DEFAULT_SEARCH_PARAMS.directOnly,
-      minRating: parsed.minRating ?? DEFAULT_SEARCH_PARAMS.minRating,
+      minRating: parsed.minRating ?? defaultMinRating,
       maxBudget: parsed.maxBudget,
       maxDistanceKm: parsed.maxDistanceKm,
-      extremeBudget:
-        parsed.extremeBudget ?? DEFAULT_SEARCH_PARAMS.extremeBudget,
+      extremeBudget,
       sort: parsed.sort ?? DEFAULT_SEARCH_PARAMS.sort,
       deal: parsed.deal,
     };
@@ -228,20 +258,20 @@ export const DealsSearchQuerySchema = z
 
 function extractRawQueryObject(
   input: RawSearchQueryInput,
-): Record<string, string | undefined> {
+): Record<keyof DealsSearchParams, string | undefined> {
   return {
-    from: readQueryValue(input, "from"),
-    to: readQueryValue(input, "to"),
-    weekend: readQueryValue(input, "weekend"),
-    window: readQueryValue(input, "window"),
-    guests: readQueryValue(input, "guests"),
-    directOnly: readQueryValue(input, "directOnly"),
-    minRating: readQueryValue(input, "minRating"),
-    maxBudget: readQueryValue(input, "maxBudget"),
-    maxDistanceKm: readQueryValue(input, "maxDistanceKm"),
-    extremeBudget: readQueryValue(input, "extremeBudget"),
-    sort: readQueryValue(input, "sort"),
-    deal: readQueryValue(input, "deal"),
+    from: readQueryValue(input, SEARCH_QUERY_KEYS.from),
+    to: readQueryValue(input, SEARCH_QUERY_KEYS.to),
+    weekend: readQueryValue(input, SEARCH_QUERY_KEYS.weekend),
+    window: readQueryValue(input, SEARCH_QUERY_KEYS.window),
+    guests: readQueryValue(input, SEARCH_QUERY_KEYS.guests),
+    directOnly: readQueryValue(input, SEARCH_QUERY_KEYS.directOnly),
+    minRating: readQueryValue(input, SEARCH_QUERY_KEYS.minRating),
+    maxBudget: readQueryValue(input, SEARCH_QUERY_KEYS.maxBudget),
+    maxDistanceKm: readQueryValue(input, SEARCH_QUERY_KEYS.maxDistanceKm),
+    extremeBudget: readQueryValue(input, SEARCH_QUERY_KEYS.extremeBudget),
+    sort: readQueryValue(input, SEARCH_QUERY_KEYS.sort),
+    deal: readQueryValue(input, SEARCH_QUERY_KEYS.deal),
   };
 }
 
@@ -269,7 +299,7 @@ export function parseSearchParamsWithDefaults(
 
   const from = QueryFromSchema.safeParse(raw.from);
   const to = QueryToSchema.safeParse(raw.to);
-  const weekend = WeekendIdSchema.safeParse(raw.weekend?.trim().toLowerCase());
+  const weekend = QueryWeekendSchema.safeParse(raw.weekend);
   const window = QueryWindowSchema.safeParse(raw.window);
   const guests = QueryGuestsSchema.safeParse(raw.guests);
   const directOnly = QueryBooleanSchema.safeParse(raw.directOnly);
@@ -290,6 +320,12 @@ export function parseSearchParamsWithDefaults(
   const windowFromWeekend = weekendValue
     ? (weekendValue.split("_")[1] as WeekendWindow)
     : undefined;
+  const extremeBudgetValue =
+    (extremeBudget.success ? extremeBudget.data : undefined) ??
+    DEFAULT_SEARCH_PARAMS.extremeBudget;
+  const defaultMinRating = extremeBudgetValue
+    ? 0
+    : DEFAULT_SEARCH_PARAMS.minRating;
 
   return {
     from: (from.success ? from.data : undefined) ?? DEFAULT_SEARCH_PARAMS.from,
@@ -305,20 +341,18 @@ export function parseSearchParamsWithDefaults(
       (directOnly.success ? directOnly.data : undefined) ??
       DEFAULT_SEARCH_PARAMS.directOnly,
     minRating:
-      (minRating.success ? minRating.data : undefined) ??
-      DEFAULT_SEARCH_PARAMS.minRating,
+      (minRating.success ? minRating.data : undefined) ?? defaultMinRating,
     maxBudget: maxBudget.success ? maxBudget.data : undefined,
     maxDistanceKm: maxDistanceKm.success ? maxDistanceKm.data : undefined,
-    extremeBudget:
-      (extremeBudget.success ? extremeBudget.data : undefined) ??
-      DEFAULT_SEARCH_PARAMS.extremeBudget,
+    extremeBudget: extremeBudgetValue,
     sort: (sort.success ? sort.data : undefined) ?? DEFAULT_SEARCH_PARAMS.sort,
     deal: deal.success ? deal.data : undefined,
   };
 }
 
 /**
- * Serializes search state to a deterministic, shareable URLSearchParams instance.
+ * Serializes ONLY non-default search parameters to short, lowercase query keys.
+ * Returns an empty URLSearchParams instance when all values match defaults.
  */
 export function serializeDealsSearchParams(
   params: Partial<DealsSearchParams>,
@@ -329,38 +363,63 @@ export function serializeDealsSearchParams(
   });
 
   const query = new URLSearchParams();
-  query.set("from", merged.from);
-  query.set("to", merged.to);
-  if (merged.weekend) {
-    query.set("weekend", merged.weekend);
-  } else if (merged.window !== DEFAULT_SEARCH_PARAMS.window) {
-    query.set("window", merged.window);
-  }
-  query.set("guests", String(merged.guests));
 
-  if (merged.directOnly) {
-    query.set("directOnly", "true");
+  if (merged.from !== DEFAULT_SEARCH_PARAMS.from) {
+    query.set(SEARCH_QUERY_KEYS.from, merged.from);
   }
-  if (merged.minRating !== DEFAULT_SEARCH_PARAMS.minRating) {
-    query.set("minRating", String(merged.minRating));
+  if (merged.to !== DEFAULT_SEARCH_PARAMS.to) {
+    query.set(SEARCH_QUERY_KEYS.to, merged.to);
+  }
+  if (merged.weekend) {
+    query.set(SEARCH_QUERY_KEYS.weekend, merged.weekend);
+  } else if (merged.window !== DEFAULT_SEARCH_PARAMS.window) {
+    query.set(SEARCH_QUERY_KEYS.window, merged.window);
+  }
+  if (merged.guests !== DEFAULT_SEARCH_PARAMS.guests) {
+    query.set(SEARCH_QUERY_KEYS.guests, String(merged.guests));
+  }
+  if (merged.directOnly) {
+    query.set(SEARCH_QUERY_KEYS.directOnly, "1");
+  }
+  const defaultMinRating = merged.extremeBudget
+    ? 0
+    : DEFAULT_SEARCH_PARAMS.minRating;
+  if (merged.minRating !== defaultMinRating) {
+    query.set(SEARCH_QUERY_KEYS.minRating, String(merged.minRating));
   }
   if (merged.maxBudget !== undefined) {
-    query.set("maxBudget", String(merged.maxBudget));
+    query.set(SEARCH_QUERY_KEYS.maxBudget, String(merged.maxBudget));
   }
-  if (merged.maxDistanceKm !== undefined) {
-    query.set("maxDistanceKm", String(merged.maxDistanceKm));
+  if (
+    merged.maxDistanceKm !== undefined &&
+    (merged.extremeBudget ||
+      merged.maxDistanceKm !== QUALITY_FLOOR_MAX_DISTANCE_KM)
+  ) {
+    query.set(SEARCH_QUERY_KEYS.maxDistanceKm, String(merged.maxDistanceKm));
   }
   if (merged.extremeBudget) {
-    query.set("extremeBudget", "true");
+    query.set(SEARCH_QUERY_KEYS.extremeBudget, "1");
   }
   if (merged.sort !== DEFAULT_SEARCH_PARAMS.sort) {
-    query.set("sort", merged.sort);
+    query.set(SEARCH_QUERY_KEYS.sort, merged.sort);
   }
   if (merged.deal) {
-    query.set("deal", merged.deal);
+    query.set(SEARCH_QUERY_KEYS.deal, merged.deal);
   }
 
   return query;
+}
+
+/**
+ * Builds a clean route URL, returning bare `pathname` (e.g. `/`) when all
+ * parameters match defaults.
+ */
+export function buildDealsUrl(
+  pathname: string,
+  params: Partial<DealsSearchParams>,
+): string {
+  const query = serializeDealsSearchParams(params).toString();
+  return query ? `${pathname}?${query}` : pathname;
 }
 
 export const DealsApiResponseSchema = z.object({

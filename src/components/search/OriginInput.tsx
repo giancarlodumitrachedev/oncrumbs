@@ -14,7 +14,7 @@ import {
 } from "react";
 import { MOCK_AIRPORT_HUBS } from "@/data/mock-deals";
 import type { AirportHub } from "@/types/deal";
-import { DEFAULT_ORIGIN_IATA } from "@/types/search";
+import { DEFAULT_ORIGIN_IATA, SEARCH_QUERY_KEYS } from "@/types/search";
 import {
   findAirportHubByIata,
   formatOriginLabel,
@@ -88,7 +88,7 @@ export function OriginInput({
   onChange,
   hubs = MOCK_AIRPORT_HUBS,
   disabled = false,
-  name = "from",
+  name = SEARCH_QUERY_KEYS.from,
   label = "From",
   placeholder = "City or airport",
   id,

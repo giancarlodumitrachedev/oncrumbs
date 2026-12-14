@@ -50,9 +50,9 @@ afterEach(() => {
 const REF_DATE = "2026-12-12";
 
 describe("UrlSyncedSearch", () => {
-  it("hydrates SearchBar directly from URL query parameters", () => {
+  it("hydrates SearchBar directly from short URL query parameters", () => {
     currentQuery =
-      "from=ROM&to=porto&weekend=2027-01-15_fri-mon&guests=1&sort=cheapest";
+      "from=ROM&to=porto&date=2027-01-15_fri-mon&adults=1&sort=cheapest";
 
     render(<UrlSyncedSearch referenceDate={REF_DATE} />);
 
@@ -71,9 +71,8 @@ describe("UrlSyncedSearch", () => {
     );
   });
 
-  it("syncs field edits via router.replace without scroll while preserving unrelated URL filters", () => {
-    currentQuery =
-      "from=MIL&to=ANYWHERE&weekend=2026-12-18_fri-sun&guests=2&directOnly=true&sort=cheapest";
+  it("syncs traveler edits via router.replace with short keys only while preserving unrelated URL filters", () => {
+    currentQuery = "direct=1&sort=cheapest";
 
     render(<UrlSyncedSearch referenceDate={REF_DATE} />);
 
@@ -81,21 +80,38 @@ describe("UrlSyncedSearch", () => {
 
     expect(replaceMock).toHaveBeenCalledTimes(1);
     expect(replaceMock).toHaveBeenCalledWith(
-      "/?from=MIL&to=ANYWHERE&weekend=2026-12-18_fri-sun&guests=1&directOnly=true&sort=cheapest",
+      "/?adults=1&direct=1&sort=cheapest",
       { scroll: false },
     );
   });
 
-  it("commits a full shareable URL via router.push on Search submit", () => {
+  it("removes keys and returns to bare / when reverting non-default values back to defaults", () => {
+    currentQuery = "adults=1";
+
     render(<UrlSyncedSearch referenceDate={REF_DATE} />);
 
+    fireEvent.click(screen.getByRole("radio", { name: "2 Sharing" }));
+
+    expect(replaceMock).toHaveBeenCalledTimes(1);
+    expect(replaceMock).toHaveBeenCalledWith("/", { scroll: false });
+  });
+
+  it("keeps bare / on default Search submit and pushes short route params on origin change for Back navigation", () => {
+    render(<UrlSyncedSearch referenceDate={REF_DATE} />);
+
+    // Submitting with all defaults keeps bare `/` without emitting noisy query params
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(pushMock).not.toHaveBeenCalled();
+    expect(replaceMock).not.toHaveBeenCalled();
+
+    // Selecting a non-default origin pushes a single clean history entry (`/?from=LON`)
+    const originInput = screen.getByRole("combobox", { name: "From" });
+    fireEvent.focus(originInput);
+    fireEvent.change(originInput, { target: { value: "London" } });
+    fireEvent.keyDown(originInput, { key: "Enter" });
 
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith(
-      "/?from=MIL&to=ANYWHERE&weekend=2026-12-18_fri-sun&guests=2",
-      { scroll: false },
-    );
+    expect(pushMock).toHaveBeenCalledWith("/?from=LON", { scroll: false });
   });
 
   it("reveals StickySearchSummary when SearchBar scrolls above the sticky navbar and focuses From on Edit", () => {
@@ -126,7 +142,7 @@ describe("UrlSyncedSearch", () => {
   });
 
   it("normalizes out-of-range weekend URLs consistently across SearchBar and StickySearchSummary", () => {
-    currentQuery = "from=LON&to=london&weekend=2025-01-10_fri-sun&guests=2";
+    currentQuery = "from=LON&to=london&date=2025-01-10_fri-sun";
 
     render(<UrlSyncedSearch referenceDate={REF_DATE} />);
 

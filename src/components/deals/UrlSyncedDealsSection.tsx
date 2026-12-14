@@ -22,6 +22,7 @@ import {
 } from "@/types/deal";
 import {
   ANYWHERE_DESTINATION,
+  buildDealsUrl,
   parseSearchParamsWithDefaults,
   serializeDealsSearchParams,
   type DealSortOption,
@@ -104,13 +105,13 @@ export function UrlSyncedDealsSection({
   const handleSortChange = useCallback(
     (nextSort: DealSortOption) => {
       if (nextSort === params.sort) return;
-      const nextQuery = serializeDealsSearchParams({
+      const nextParams = {
         ...params,
         sort: nextSort,
-      }).toString();
+      };
+      const nextQuery = serializeDealsSearchParams(nextParams).toString();
       if (nextQuery === queryString) return;
-      const nextUrl = nextQuery ? `${pathname}?${nextQuery}` : pathname;
-      router.replace(nextUrl, { scroll: false });
+      router.replace(buildDealsUrl(pathname, nextParams), { scroll: false });
     },
     [params, pathname, queryString, router],
   );
@@ -122,17 +123,17 @@ export function UrlSyncedDealsSection({
         nextFilters.maxDistanceKm === QUALITY_FLOOR_MAX_DISTANCE_KM
           ? undefined
           : nextFilters.maxDistanceKm;
-      const nextQuery = serializeDealsSearchParams({
+      const nextParams = {
         ...params,
         directOnly: nextFilters.directOnly,
         minRating: nextFilters.minRating,
         maxBudget: nextFilters.maxBudget,
         maxDistanceKm: normalizedMaxDistanceKm,
         extremeBudget: nextFilters.extremeBudget,
-      }).toString();
+      };
+      const nextQuery = serializeDealsSearchParams(nextParams).toString();
       if (nextQuery === queryString) return;
-      const nextUrl = nextQuery ? `${pathname}?${nextQuery}` : pathname;
-      router.replace(nextUrl, { scroll: false });
+      router.replace(buildDealsUrl(pathname, nextParams), { scroll: false });
     },
     [params, pathname, queryString, router],
   );

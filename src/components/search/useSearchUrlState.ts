@@ -1,9 +1,12 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import type { WeekendWindow } from "@/types/deal";
 import {
   ANYWHERE_DESTINATION,
+  buildDealsUrl,
+  DEFAULT_WEEKEND_WINDOW,
   parseSearchParamsWithDefaults,
   serializeDealsSearchParams,
   type DealsSearchParams,
@@ -38,10 +41,22 @@ export function useSearchUrlState(
   const { referenceDate } = options;
 
   const queryString = searchParams.toString();
+  const pendingQueryRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    pendingQueryRef.current = null;
+  }, [queryString]);
 
   const params = useMemo(
     () => parseSearchParamsWithDefaults(new URLSearchParams(queryString)),
     [queryString],
+  );
+
+  const defaultFirstWeekendId = useMemo(
+    () =>
+      getNextBookableWeekends(DEFAULT_WEEKEND_WINDOW, referenceDate, 1)[0]
+        .id as WeekendId,
+    [referenceDate],
   );
 
   const { resolvedWeekend, wasWeekendAdjusted } = useMemo(() => {
@@ -87,14 +102,33 @@ export function useSearchUrlState(
     [params.from, resolvedTo, resolvedWeekend, params.window, params.guests],
   );
 
+  const normalizeWeekendForUrl = useCallback(
+    (
+      weekend: WeekendId | undefined,
+      window: WeekendWindow,
+    ): { weekend: WeekendId | undefined; window: WeekendWindow } => {
+      if (
+        window === DEFAULT_WEEKEND_WINDOW &&
+        (weekend === undefined || weekend === defaultFirstWeekendId)
+      ) {
+        return { weekend: undefined, window: DEFAULT_WEEKEND_WINDOW };
+      }
+      return { weekend, window };
+    },
+    [defaultFirstWeekendId],
+  );
+
   const navigateWithParams = useCallback(
     (
       nextParams: DealsSearchParams,
       historyMode: "replace" | "push" = "replace",
     ) => {
       const nextQuery = serializeDealsSearchParams(nextParams).toString();
-      if (nextQuery === queryString) return;
-      const nextUrl = nextQuery ? `${pathname}?${nextQuery}` : pathname;
+      if (nextQuery === queryString || nextQuery === pendingQueryRef.current) {
+        return;
+      }
+      pendingQueryRef.current = nextQuery;
+      const nextUrl = buildDealsUrl(pathname, nextParams);
       if (historyMode === "push") {
         router.push(nextUrl, { scroll: false });
       } else {
@@ -109,32 +143,49 @@ export function useSearchUrlState(
       patch: Partial<SearchBarValues>,
       navOptions: { history?: "replace" | "push" } = {},
     ) => {
+      const nextFrom = patch.from ?? values.from;
+      const nextTo = patch.to ?? values.to;
+      const nextWeekendInput = patch.weekend ?? values.weekend;
+      const nextWindowInput = patch.window ?? values.window;
+      const { weekend, window } = normalizeWeekendForUrl(
+        nextWeekendInput,
+        nextWindowInput,
+      );
+
       const nextParams: DealsSearchParams = {
         ...params,
-        from: patch.from ?? values.from,
-        to: patch.to ?? values.to,
-        weekend: patch.weekend ?? values.weekend,
-        window: patch.window ?? values.window,
+        from: nextFrom,
+        to: nextTo,
+        weekend,
+        window,
         guests: patch.guests ?? values.guests,
       };
-      navigateWithParams(nextParams, navOptions.history ?? "replace");
+
+      const routeChanged = nextFrom !== values.from || nextTo !== values.to;
+      const historyMode =
+        navOptions.history ?? (routeChanged ? "push" : "replace");
+      navigateWithParams(nextParams, historyMode);
     },
-    [navigateWithParams, params, values],
+    [navigateWithParams, normalizeWeekendForUrl, params, values],
   );
 
   const commitSearch = useCallback(
     (next: SearchBarValues) => {
+      const { weekend, window } = normalizeWeekendForUrl(
+        next.weekend,
+        next.window,
+      );
       const nextParams: DealsSearchParams = {
         ...params,
         from: next.from,
         to: next.to,
-        weekend: next.weekend,
-        window: next.window,
+        weekend,
+        window,
         guests: next.guests,
       };
       navigateWithParams(nextParams, "push");
     },
-    [navigateWithParams, params],
+    [navigateWithParams, normalizeWeekendForUrl, params],
   );
 
   return {
