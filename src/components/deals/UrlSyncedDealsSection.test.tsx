@@ -181,7 +181,9 @@ describe("UrlSyncedDealsSection", () => {
     });
     const dialog = drawerHeading.closest("dialog") as HTMLDialogElement;
     expect(dialog).toHaveAttribute("open");
-    expect(within(dialog).getByText("€246")).toBeInTheDocument();
+    expect(within(dialog).getAllByText("€246").length).toBeGreaterThanOrEqual(
+      1,
+    );
 
     // Closing drawer strips ONLY deal via router.replace, keeping adults=1&sort=rating
     fireEvent.keyDown(dialog, { key: "Escape" });

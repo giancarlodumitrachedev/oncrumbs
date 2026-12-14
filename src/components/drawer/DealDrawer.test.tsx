@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { useState } from "react";
 import {
   afterEach,
@@ -22,6 +28,9 @@ const PORTO_DEAL = MOCK_DEALS.find(
 )!;
 const LONDON_TRAP_DEAL = MOCK_DEALS.find(
   (deal) => deal.id === "deal-mil-lon-2027-01-15-fri-sun",
+)!;
+const SEVILLE_ONE_STOP_DEAL = MOCK_DEALS.find(
+  (deal) => deal.id === "deal-lon-svq-2027-01-15-fri-mon",
 )!;
 
 const BANNED_COPY_WORDS = [
@@ -90,7 +99,7 @@ describe("DealDrawer", () => {
 
   afterEach(cleanup);
 
-  it("opens from a DealCard click, renders exact split math and EU notice, closes on Escape, and restores focus to the card button", () => {
+  it("renders city hero photo, per-person vs 2-traveler cost table, flight schedule, partner attribution, and restores focus on Escape", () => {
     render(<DrawerHarness guests={2} />);
 
     const cardButton = screen.getByRole("button", {
@@ -104,25 +113,66 @@ describe("DealDrawer", () => {
     expect(dialog).toHaveAttribute("open");
     expect(dialog).toHaveAttribute("closedby", "any");
 
+    const drawer = within(dialog);
     expect(
-      screen.getByRole("heading", { level: 2, name: "Porto, Portugal" }),
+      drawer.getByRole("heading", { level: 2, name: "Porto, Portugal" }),
     ).toBeInTheDocument();
+    expect(drawer.getByText("Milan (MIL) to Porto (OPO)")).toBeInTheDocument();
+    expect(drawer.getByText("Fri to Sun, 15 to 17 Jan")).toBeInTheDocument();
+
+    // City hero photo (16:10) with explicit dimensions
+    const heroImg = drawer.getByRole("img", { name: "Porto, Portugal" });
+    expect(heroImg).toHaveAttribute("width", "800");
+    expect(heroImg).toHaveAttribute("height", "500");
+
+    // Transparent per-person vs 2-traveler group math table
     expect(
-      screen.getByText("Milan (MIL) to Porto (OPO)"),
+      drawer.getByRole("heading", { level: 3, name: "Total cost breakdown" }),
     ).toBeInTheDocument();
+    const table = drawer.getByRole("table");
+    expect(within(table).getByText("Per person")).toBeInTheDocument();
+    expect(within(table).getByText("For 2")).toBeInTheDocument();
+    expect(within(table).getByText("€38")).toBeInTheDocument();
+    expect(within(table).getByText("€76")).toBeInTheDocument();
+    expect(within(table).getByText("€104")).toBeInTheDocument();
+    expect(within(table).getByText("€208")).toBeInTheDocument();
+    expect(within(table).getByText("€142")).toBeInTheDocument();
+    expect(within(table).getByText("€284")).toBeInTheDocument();
     expect(
-      screen.getByText("Fri to Sun, 15 to 17 Jan"),
+      drawer.getByText("Splits 1 double room (€208) between 2 travelers."),
     ).toBeInTheDocument();
+
+    // Flight summary: airline, direct badge, duration, outbound & return times, partner attribution
     expect(
-      screen.getByText("Two separate bookings"),
+      drawer.getByRole("heading", { level: 3, name: "Flight summary" }),
     ).toBeInTheDocument();
+    expect(drawer.getByText("Ryanair")).toBeInTheDocument();
+    expect(drawer.getByText("Direct")).toBeInTheDocument();
+    expect(drawer.getByText("2h 35m flight")).toBeInTheDocument();
+    expect(drawer.getByText("Priced via Aviasales")).toBeInTheDocument();
+    expect(drawer.getByText("Outbound")).toBeInTheDocument();
+    expect(drawer.getByText("Fri, 15 Jan")).toBeInTheDocument();
+    expect(drawer.getByText("MIL to OPO")).toBeInTheDocument();
+    expect(drawer.getByText("17:45")).toBeInTheDocument();
+    expect(drawer.getByText("Return")).toBeInTheDocument();
+    expect(drawer.getByText("Sun, 17 Jan")).toBeInTheDocument();
+    expect(drawer.getByText("OPO to MIL")).toBeInTheDocument();
+    expect(drawer.getByText("19:30")).toBeInTheDocument();
+
+    // Hotel partner attribution & EU independent-booking notice
+    expect(drawer.getByText("Priced via Booking.com")).toBeInTheDocument();
     expect(
-      screen.getByText(
+      drawer.getByText(
         "You book flight and hotel separately with each partner. OnCrumbs compares prices and does not sell packages.",
       ),
     ).toBeInTheDocument();
 
-    const closeBtn = screen.getByRole("button", { name: "Close deal details" });
+    // Hero image falls back cleanly to IATA tile on load error
+    fireEvent.error(heroImg);
+    expect(drawer.queryByRole("img", { name: "Porto, Portugal" })).toBeNull();
+    expect(drawer.getByText("OPO")).toBeInTheDocument();
+
+    const closeBtn = drawer.getByRole("button", { name: "Close deal details" });
     expect(document.activeElement).toBe(closeBtn);
 
     fireEvent.keyDown(dialog, { key: "Escape" });
@@ -149,7 +199,7 @@ describe("DealDrawer", () => {
     );
   });
 
-  it("recalculates totals for 1 solo traveler, renders Rocco's Pick / Hotel Trap badges, and supports extension slots", () => {
+  it("recalculates solo math with 2-traveler comparison, renders 1-stop flights, trap receipts, and supports extension slots", () => {
     const onClose = vi.fn();
     const { rerender } = render(
       <DealDrawer
@@ -158,17 +208,43 @@ describe("DealDrawer", () => {
         guests={1}
         onClose={onClose}
         headerActions={<button type="button">Share</button>}
+        hotelSlot={<p>Custom hotel slot</p>}
         footer={<p>Footer slot</p>}
       />,
     );
 
     // Krakow solo: €34 flight + €168 hotel = €202 total
-    expect(screen.getByText("€202")).toBeInTheDocument();
+    expect(screen.getByText("1 solo")).toBeInTheDocument();
+    expect(screen.getAllByText("€202").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("1 traveler · 2 nights")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Sharing 1 room with 2 travelers drops this to €118 per person (€236 for 2).",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText("Rocco's Pick")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+    expect(screen.getByText("Custom hotel slot")).toBeInTheDocument();
     expect(screen.getByText("Footer slot")).toBeInTheDocument();
 
+    // 1-stop 3-night flight (London -> Seville)
+    rerender(
+      <DealDrawer
+        deal={SEVILLE_ONE_STOP_DEAL}
+        open
+        guests={2}
+        onClose={onClose}
+      />,
+    );
+    expect(screen.getByText("Vueling")).toBeInTheDocument();
+    expect(screen.getByText("1 stop")).toBeInTheDocument();
+    expect(screen.getByText("5h 15m flight")).toBeInTheDocument();
+    expect(screen.getByText("17:10")).toBeInTheDocument();
+    expect(screen.getByText("19:20")).toBeInTheDocument();
+    expect(screen.getByText("LON to SVQ")).toBeInTheDocument();
+    expect(screen.getByText("SVQ to LON")).toBeInTheDocument();
+
+    // Trap deal (London) surfaces Trap Alert badge + trapReason
     rerender(
       <DealDrawer
         deal={LONDON_TRAP_DEAL}
@@ -177,12 +253,15 @@ describe("DealDrawer", () => {
         onClose={onClose}
       />,
     );
-
     expect(
       screen.getByRole("heading", { level: 2, name: "London, United Kingdom" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Hotel Trap")).toBeInTheDocument();
-    expect(screen.getByText("€259")).toBeInTheDocument();
+    expect(screen.getByText("Trap Alert")).toBeInTheDocument();
+    expect(
+      screen.getByText("€19 flight, €240/night hotel. Nice try, London."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("€259").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("€518")).toBeInTheDocument();
   });
 
   it("renders a Rocco missing-deal fallback when opened with an unavailable deal ID", () => {
@@ -205,17 +284,19 @@ describe("DealDrawer", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("contains zero banned AI-slop words or em/en dashes across valid, trap, and missing states", () => {
-    const states: Array<WeekendDeal | null> = [
-      KRAKOW_DEAL,
-      LONDON_TRAP_DEAL,
-      null,
+  it("contains zero banned AI-slop words or em/en dashes across valid, solo, 1-stop, trap, and missing states", () => {
+    const cases: Array<{ deal: WeekendDeal | null; guests: GuestCount }> = [
+      { deal: KRAKOW_DEAL, guests: 2 },
+      { deal: PORTO_DEAL, guests: 1 },
+      { deal: SEVILLE_ONE_STOP_DEAL, guests: 2 },
+      { deal: LONDON_TRAP_DEAL, guests: 2 },
+      { deal: null, guests: 2 },
     ];
     const onClose = vi.fn();
 
-    for (const deal of states) {
+    for (const { deal, guests } of cases) {
       const { container, unmount } = render(
-        <DealDrawer deal={deal} open onClose={onClose} />,
+        <DealDrawer deal={deal} open guests={guests} onClose={onClose} />,
       );
       const text = (container.textContent ?? "").toLowerCase();
       for (const banned of BANNED_COPY_WORDS) {

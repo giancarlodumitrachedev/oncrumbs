@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 16 / 55
-- **Next Phase:** Phase 17
+- **Current Phase Completed:** 17 / 55
+- **Next Phase:** Phase 18
 - **Active Chat Block:** Chat 4 in progress (Phases 16–20)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` ready for refresh at end of Chat 4 (after Phase 20).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 17: Transparent Total-Cost Breakdown & Flight Summary
+- **Files touched:** Created `src/components/drawer/drawer-format.ts` and `src/components/drawer/drawer-format.test.ts`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/deals/UrlSyncedDealsSection.test.tsx`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (34 files / 136 tests passed), `npm run build` (0 — `/` stays statically prerendered), `npx impeccable detect src/` (0 anti-patterns across 121 files), and live CDP `impeccable detect` on `/?deal=deal-mil-opo-2027-01-15-fri-sun` at `360x800` & `1440x900` (0 findings).
+- **Browser check (`360px` & `1440px` + `200%` zoom):** Verified via headless Edge CDP + screenshots (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; `16:10` hero photo `414×259` desktop / `326×204` mobile `ratio 1.60`, `naturalWidth > 0`; `0` missing `tabular-nums` elements; verified Porto 2-sharing `€38/€76`, `€104/€208`, `€142/€284`, solo `€246` + 2-traveler comparison note, Seville `1 stop` `Vueling` `17:10`/`19:20`, and London `Trap Alert` receipt; `200%` text zoom `panelScrollW 345 === 345`, `bodyScrollW 330 === 330`, `tableScrollW 314 === 314`; `0` console/non-prefetch errors).
+- **Decisions/gotchas:** Parsed ISO-8601 airport wall-clock dates/times without host-timezone conversion so SSR and CSR never drift; added `selectedHotel` and `hotelSlot` props on `DealDrawer` so Phase 18's Top-3 switcher drops in cleanly; screenshot and `200%`-zoom checks caught a 1px `border-bottom` step from `display: flex` on `<th>` and `+17px` table overflow at `200%` zoom — fixed cleanly via inner `.rowHeaderInner` flex span + `.tableWrap { overflow-x: auto }`.
+- **Next:** Commit Phase 17 and begin Phase 18 (Top-3 Curated Hotel Switcher inside `DealDrawer`).
 
 ### Phase 16: Split-Booking Drawer Shell (Desktop Slide-Over + Mobile Sheet)
 - **Files touched:** Created `src/components/drawer/` (`DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`); refined `src/components/ui/Sheet.tsx` (+ CSS/test) for native `<dialog closedby="any">`, `:modal`/`::backdrop` `overscroll-behavior: contain`, and deep-link focus-return fallback; wired `DealDrawer` + `?deal=<id>` deep-linking in `src/components/deals/UrlSyncedDealsSection.tsx` (+ test).

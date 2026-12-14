@@ -1,13 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useId, useRef } from "react";
-import { getDealCardBreakdown } from "@/components/deals/deal-format";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { findAirportHubByIata } from "@/components/search/origin-search";
 import { EmptyState } from "@/components/states";
 import { Badge, Sheet } from "@/components/ui";
-import type { GuestCount, WeekendDeal } from "@/types/deal";
+import type { GuestCount, HotelOffer, WeekendDeal } from "@/types/deal";
+import { getDealDrawerBreakdown } from "./drawer-format";
 import styles from "./DealDrawer.module.css";
+
+const DRAWER_HERO_SIZES = "(max-width: 767px) calc(100vw - 32px), 432px";
 
 export interface DealDrawerProps {
   /** Active weekend deal to display, or null when closed or not found */
@@ -18,13 +21,17 @@ export interface DealDrawerProps {
   onClose: () => void;
   /** Optional traveler count override; recalculates per-person hotel split dynamically */
   guests?: GuestCount;
+  /** Optional active hotel tier override (used by Phase 18 hotel switcher) */
+  selectedHotel?: HotelOffer;
   /** Optional fallback focus resolver on close (defaults to the matching DealCard trigger) */
   getReturnFocusElement?: () => HTMLElement | null;
   /** Optional header controls placed next to the close button (Phase 20 Share Deal) */
   headerActions?: ReactNode;
+  /** Optional hotel selection slot replacing the default Phase 17 selected-hotel summary (Phase 18) */
+  hotelSlot?: ReactNode;
   /** Optional pinned footer slot (Phase 19 2-step independent booking panel) */
   footer?: ReactNode;
-  /** Optional custom body slot (Phases 17-18 breakdown & hotel switcher) */
+  /** Optional full custom body override */
   children?: ReactNode;
   className?: string;
 }
@@ -52,15 +59,19 @@ export function DealDrawer({
   open,
   onClose,
   guests,
+  selectedHotel,
   getReturnFocusElement,
   headerActions,
+  hotelSlot,
   footer,
   children,
   className,
 }: DealDrawerProps) {
-  const summaryHeadingId = useId();
-  const partsHeadingId = useId();
+  const costHeadingId = useId();
+  const flightHeadingId = useId();
+  const hotelHeadingId = useId();
   const lastDealIdRef = useRef<string | null>(deal?.id ?? null);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (deal?.id) {
@@ -79,7 +90,9 @@ export function DealDrawer({
     return targetDealId ? findDealCardTrigger(targetDealId) : null;
   }, [getReturnFocusElement]);
 
-  const breakdown = deal ? getDealCardBreakdown(deal, guests) : null;
+  const breakdown = deal
+    ? getDealDrawerBreakdown(deal, guests, selectedHotel)
+    : null;
   const effectiveDeal = breakdown?.deal ?? null;
   const originCity = effectiveDeal
     ? (findAirportHubByIata(effectiveDeal.originIata)?.city ??
@@ -100,15 +113,16 @@ export function DealDrawer({
         <span className={styles.metaSep} aria-hidden="true">
           ·
         </span>
-        <time
-          dateTime={`${effectiveDeal.departDate}/${effectiveDeal.returnDate}`}
-        >
+        <time dateTime={effectiveDeal.departDate}>
           {breakdown.dates.windowLabel}, {breakdown.dates.rangeLabel}
         </time>
       </span>
     ) : (
       "This link does not match an active weekend deal."
     );
+
+  const imageFailed =
+    effectiveDeal !== null && failedImageUrl === effectiveDeal.destCity.imageUrl;
 
   const panelClasses = [styles.drawerPanel, className ?? ""]
     .filter(Boolean)
@@ -130,91 +144,291 @@ export function DealDrawer({
       {effectiveDeal && breakdown ? (
         children ?? (
           <div className={styles.stack} data-deal-drawer-id={effectiveDeal.id}>
-            <section
-              aria-labelledby={summaryHeadingId}
-              className={styles.summaryCard}
-            >
-              <div className={styles.summaryTop}>
-                <h3 id={summaryHeadingId} className={styles.eyebrowHeading}>
-                  Weekend total estimate
-                </h3>
+            {/* City 16:10 hero photo + optional Rocco's Pick / Trap Alert badge */}
+            <div className={styles.heroBlock}>
+              <div className={styles.heroMedia}>
+                {imageFailed ? (
+                  <div className={styles.heroFallback} aria-hidden="true">
+                    <span className={styles.fallbackIata}>
+                      {effectiveDeal.destCity.iata}
+                    </span>
+                    <span className={styles.fallbackCity}>
+                      {effectiveDeal.destCity.name}
+                    </span>
+                  </div>
+                ) : (
+                  <Image
+                    src={effectiveDeal.destCity.imageUrl}
+                    alt={`${effectiveDeal.destCity.name}, ${effectiveDeal.destCity.country}`}
+                    width={800}
+                    height={500}
+                    sizes={DRAWER_HERO_SIZES}
+                    loading="eager"
+                    onError={() =>
+                      setFailedImageUrl(effectiveDeal.destCity.imageUrl)
+                    }
+                    className={styles.heroPhoto}
+                  />
+                )}
+
                 {effectiveDeal.isRoccosPick ? (
-                  <Badge variant="roccos-pick">Rocco&apos;s Pick</Badge>
+                  <div className={styles.heroBadgeSlot}>
+                    <Badge variant="roccos-pick">Rocco&apos;s Pick</Badge>
+                  </div>
                 ) : effectiveDeal.isTrap ? (
-                  <Badge variant="trap">Hotel Trap</Badge>
+                  <div className={styles.heroBadgeSlot}>
+                    <Badge variant="trap">Trap Alert</Badge>
+                  </div>
                 ) : null}
               </div>
 
-              <div className={styles.totalRow}>
-                <data
-                  value={breakdown.totalPerPersonEur}
-                  className={styles.totalPrice}
-                >
-                  <span className={styles.totalAmount}>
-                    {breakdown.totalAmountLabel}
+              {effectiveDeal.isTrap && effectiveDeal.trapReason ? (
+                <p className={styles.trapNote}>{effectiveDeal.trapReason}</p>
+              ) : null}
+            </div>
+
+            {/* Transparent Per-Person vs. 2-Traveler Total-Cost Breakdown */}
+            <section
+              aria-labelledby={costHeadingId}
+              className={styles.section}
+            >
+              <div className={styles.totalBanner}>
+                <div className={styles.totalHeadingRow}>
+                  <h3 id={costHeadingId} className={styles.sectionHeading}>
+                    Total cost breakdown
+                  </h3>
+                  <span className={styles.guestModePill}>
+                    {breakdown.guests === 2 ? "2 sharing" : "1 solo"}
                   </span>
-                  <span className={styles.totalUnit}>total</span>
-                </data>
-                <p className={styles.totalSubline}>{breakdown.totalSubline}</p>
+                </div>
+
+                <div className={styles.totalHeadline}>
+                  <data
+                    value={breakdown.totalPerPersonEur}
+                    className={styles.totalPrice}
+                  >
+                    <span className={styles.totalAmount}>
+                      {breakdown.totalPerPersonLabel}
+                    </span>
+                    <span className={styles.totalUnit}>
+                      {breakdown.guests === 2 ? "/ person" : "total"}
+                    </span>
+                  </data>
+                  <p className={styles.totalSubline}>
+                    {breakdown.totalPrimarySubline}
+                  </p>
+                </div>
+
+                <div className={styles.tableWrap}>
+                  <table className={styles.mathTable}>
+                    <caption className="sr-only">
+                      {breakdown.guests === 2
+                        ? "Per-person and 2-traveler combined weekend cost breakdown"
+                        : "Solo weekend cost breakdown"}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className={styles.colItem}>
+                          Cost item
+                        </th>
+                        <th scope="col" className={styles.colNum}>
+                          {breakdown.guests === 2 ? "Per person" : "Solo"}
+                        </th>
+                        {breakdown.guests === 2 ? (
+                          <th scope="col" className={styles.colNum}>
+                            For 2
+                          </th>
+                        ) : null}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row" className={styles.rowHeader}>
+                          <span className={styles.rowHeaderInner}>
+                            <span className={styles.rowTitle}>
+                              Return flight
+                            </span>
+                            <span className={styles.rowMeta}>
+                              {effectiveDeal.flight.airline} ·{" "}
+                              {breakdown.stopsLabel}
+                            </span>
+                          </span>
+                        </th>
+                        <td className={styles.numCell}>
+                          <data value={breakdown.flightPerPersonEur}>
+                            {breakdown.flightPerPersonLabel}
+                          </data>
+                        </td>
+                        {breakdown.guests === 2 ? (
+                          <td className={styles.numCell}>
+                            <data value={breakdown.flightGroupTwoEur}>
+                              {breakdown.flightGroupTwoLabel}
+                            </data>
+                          </td>
+                        ) : null}
+                      </tr>
+                      <tr>
+                        <th scope="row" className={styles.rowHeader}>
+                          <span className={styles.rowHeaderInner}>
+                            <span className={styles.rowTitle}>
+                              {breakdown.hotelStarsLabel} hotel ·{" "}
+                              {breakdown.dates.nights} nights
+                            </span>
+                            <span className={styles.rowMeta}>
+                              {breakdown.hotelPerNightLabel}/night
+                            </span>
+                          </span>
+                        </th>
+                        <td className={styles.numCell}>
+                          <data value={breakdown.hotelShareForGuestsEur}>
+                            {breakdown.hotelShareForGuestsLabel}
+                          </data>
+                        </td>
+                        {breakdown.guests === 2 ? (
+                          <td className={styles.numCell}>
+                            <data value={breakdown.hotelRoomTotalEur}>
+                              {breakdown.hotelRoomTotalLabel}
+                            </data>
+                          </td>
+                        ) : null}
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <th scope="row" className={styles.rowTotalHeader}>
+                          Combined total
+                        </th>
+                        <td className={styles.numTotalCell}>
+                          <data value={breakdown.totalPerPersonEur}>
+                            {breakdown.totalPerPersonLabel}
+                          </data>
+                        </td>
+                        {breakdown.guests === 2 ? (
+                          <td className={styles.numTotalCell}>
+                            <data value={breakdown.totalGroupEur}>
+                              {breakdown.totalGroupLabel}
+                            </data>
+                          </td>
+                        ) : null}
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <p className={styles.splitNote}>{breakdown.roomSplitNote}</p>
+              </div>
+            </section>
+
+            {/* Flight Summary: Outbound + Return Times, Airline, Stops Badge, Partner Attribution */}
+            <section
+              aria-labelledby={flightHeadingId}
+              className={styles.section}
+            >
+              <div className={styles.sectionHeaderRow}>
+                <h3 id={flightHeadingId} className={styles.sectionHeading}>
+                  Flight summary
+                </h3>
+                <Badge
+                  variant="neutral"
+                  showIcon={false}
+                  className={styles.stopsBadge}
+                >
+                  {breakdown.stopsLabel}
+                </Badge>
               </div>
 
-              <p
-                className={styles.splitMath}
-                aria-label={breakdown.splitMathAriaLabel}
+              <div className={styles.flightMetaRow}>
+                <span className={styles.airlineName}>
+                  {effectiveDeal.flight.airline}
+                </span>
+                <span className={styles.metaDot} aria-hidden="true">
+                  ·
+                </span>
+                <span className={styles.flightMetaText}>
+                  {breakdown.durationLabel} flight
+                </span>
+                <span className={styles.metaDot} aria-hidden="true">
+                  ·
+                </span>
+                <span className={styles.flightMetaText}>
+                  Priced via {effectiveDeal.flight.partnerName}
+                </span>
+              </div>
+
+              <ol role="list" className={styles.legList}>
+                {[breakdown.outboundLeg, breakdown.returnLeg].map((leg) => (
+                  <li key={leg.direction} className={styles.legRow}>
+                    <div className={styles.legMain}>
+                      <div className={styles.legTopLine}>
+                        <span className={styles.legDirection}>{leg.label}</span>
+                        <span className={styles.metaDot} aria-hidden="true">
+                          ·
+                        </span>
+                        <time
+                          dateTime={leg.isoDateTime}
+                          className={styles.legDate}
+                        >
+                          {leg.dateLabel}
+                        </time>
+                      </div>
+                      <span className={styles.legRoute}>{leg.routeLabel}</span>
+                    </div>
+
+                    <div className={styles.legClock}>
+                      <time
+                        dateTime={leg.isoDateTime}
+                        className={styles.legTime}
+                      >
+                        {leg.timeLabel}
+                      </time>
+                      <span className={styles.legClockCaption}>
+                        Local departure
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {/* Hotel slot (default selected-hotel summary in Phase 17; replaced by Top-3 switcher in Phase 18) */}
+            {hotelSlot ?? (
+              <section
+                aria-labelledby={hotelHeadingId}
+                className={styles.section}
               >
-                {breakdown.splitMathText}
-              </p>
-            </section>
+                <div className={styles.sectionHeaderRow}>
+                  <h3 id={hotelHeadingId} className={styles.sectionHeading}>
+                    Selected hotel
+                  </h3>
+                  <span className={styles.partnerTag}>
+                    Priced via {breakdown.hotel.partnerName}
+                  </span>
+                </div>
 
-            <section
-              aria-labelledby={partsHeadingId}
-              className={styles.partsSection}
-            >
-              <h3 id={partsHeadingId} className={styles.sectionHeading}>
-                Two separate bookings
-              </h3>
-
-              <ul role="list" className={styles.ledgerList}>
-                <li className={styles.ledgerRow}>
-                  <div className={styles.ledgerMain}>
-                    <span className={styles.ledgerLabel}>Flight</span>
-                    <span className={styles.ledgerPrimary}>
-                      {effectiveDeal.originIata} to {effectiveDeal.destCity.iata}
-                    </span>
-                    <span className={styles.ledgerMeta}>
-                      {breakdown.stopsLabel} · {breakdown.dates.windowLabel}
-                    </span>
-                  </div>
-                  <data
-                    value={breakdown.flightEur}
-                    className={styles.ledgerPrice}
-                  >
-                    {breakdown.flightPriceLabel}
-                  </data>
-                </li>
-
-                <li className={styles.ledgerRow}>
-                  <div className={styles.ledgerMain}>
-                    <span className={styles.ledgerLabel}>
-                      Hotel · {breakdown.dates.nights} nights
-                    </span>
+                <div className={styles.hotelSummaryRow}>
+                  <div className={styles.hotelMain}>
                     <span className={styles.hotelName}>
-                      {effectiveDeal.selectedHotel.name}
+                      {breakdown.hotel.name}
                     </span>
-                    <span className={styles.ledgerMeta}>
-                      {breakdown.hotelStarsLabel} · {breakdown.ratingLabel} ·{" "}
-                      {breakdown.distanceLabel} to center
+                    <span className={styles.hotelMeta}>
+                      {breakdown.hotelStarsLabel} · {breakdown.hotelRatingLabel}{" "}
+                      · {breakdown.hotelDistanceLabel} to center
                     </span>
                   </div>
-                  <data
-                    value={breakdown.hotelShareEur}
-                    className={styles.ledgerPrice}
-                  >
-                    {breakdown.hotelPriceLabel}
-                  </data>
-                </li>
-              </ul>
-            </section>
+                  <div className={styles.hotelPriceBlock}>
+                    <data
+                      value={breakdown.hotelRoomTotalEur}
+                      className={styles.hotelPrice}
+                    >
+                      {breakdown.hotelRoomTotalLabel}
+                    </data>
+                    <span className={styles.hotelPriceCaption}>
+                      {breakdown.dates.nights} nights room
+                    </span>
+                  </div>
+                </div>
+              </section>
+            )}
 
             <p className={styles.independentNote}>
               You book flight and hotel separately with each partner. OnCrumbs
