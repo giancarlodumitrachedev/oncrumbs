@@ -69,6 +69,10 @@ describe("HomePage", () => {
     expect(
       screen.queryByRole("button", { name: "Extreme Budget" }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: "Rocco's Trap Alert" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Skipped: London.")).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
   });
 });

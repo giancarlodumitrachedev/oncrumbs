@@ -106,4 +106,26 @@ describe("UrlSyncedDealsSection", () => {
     expect(resetParams.get("maxBudget")).toBeNull();
     expect(resetParams.get("extremeBudget")).toBeNull();
   });
+
+  it("renders the route-matched TrapAlertBanner and adapts math to solo vs destination queries", () => {
+    mockSearchParamsString = "from=MIL&guests=1";
+    const { rerender } = render(<UrlSyncedDealsSection />);
+
+    expect(
+      screen.getByRole("complementary", { name: "Rocco's Trap Alert" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Skipped: London.")).toBeInTheDocument();
+    expect(screen.getByText("€499 total.")).toBeInTheDocument();
+
+    mockSearchParamsString = "from=MIL&to=amsterdam&guests=2";
+    rerender(<UrlSyncedDealsSection />);
+    expect(screen.getByText("Skipped: Amsterdam.")).toBeInTheDocument();
+    expect(screen.getByText("€244 per person.")).toBeInTheDocument();
+
+    mockSearchParamsString = "from=LON&guests=2";
+    rerender(<UrlSyncedDealsSection />);
+    expect(
+      screen.queryByRole("complementary", { name: "Rocco's Trap Alert" }),
+    ).not.toBeInTheDocument();
+  });
 });

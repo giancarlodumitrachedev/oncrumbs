@@ -15,6 +15,7 @@ import { Badge, Button } from "@/components/ui";
 import {
   QUALITY_FLOOR_MAX_DISTANCE_KM,
   type GuestCount,
+  type TrapAlert,
   type WeekendDeal,
 } from "@/types/deal";
 import {
@@ -24,6 +25,7 @@ import {
 } from "@/types/search";
 import { DealCard } from "./DealCard";
 import { DealCardSkeleton } from "./DealCardSkeleton";
+import { TrapAlertBanner } from "./TrapAlertBanner";
 import {
   DEAL_SORT_ITEMS,
   DEAL_SORT_LABELS,
@@ -72,6 +74,8 @@ export interface DealsGridProps {
   activeFilters?: SearchFilters;
   /** Optional slot for Phase 13 filter bar below header */
   toolbarSlot?: ReactNode;
+  /** Optional worst weekend hotel-trap callout inserted above deal results */
+  trapAlert?: TrapAlert | null;
   /** Optional reset callback shown when active filters produce zero matching deals */
   onResetFilters?: () => void;
   id?: string;
@@ -158,6 +162,7 @@ export function DealsGrid({
   activeFilterCount = 0,
   activeFilters,
   toolbarSlot,
+  trapAlert = null,
   onResetFilters,
   id = "deals",
 }: DealsGridProps) {
@@ -331,6 +336,10 @@ export function DealsGrid({
           ? "Loading weekend deals..."
           : `${countLabel}${filterSummary}, sorted by ${activeSortLabel}.`}
       </p>
+
+      {trapAlert && sortedDeals.length > 0 ? (
+        <TrapAlertBanner alert={trapAlert} guests={guests} />
+      ) : null}
 
       {isLoading ? (
         <div className={styles.grid} aria-busy="true">

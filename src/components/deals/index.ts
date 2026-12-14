@@ -2,9 +2,18 @@ export { DealCard, type DealCardProps } from "./DealCard";
 export { DealCardSkeleton } from "./DealCardSkeleton";
 export { DealsGrid, type DealsGridProps } from "./DealsGrid";
 export {
+  TrapAlertBanner,
+  type TrapAlertBannerProps,
+} from "./TrapAlertBanner";
+export {
   UrlSyncedDealsSection,
   type UrlSyncedDealsSectionProps,
 } from "./UrlSyncedDealsSection";
+export {
+  getTrapAlertSummary,
+  selectWorstTrapAlert,
+  type TrapAlertSummary,
+} from "./trap-alert";
 export {
   formatDealDates,
   formatDistanceKm,

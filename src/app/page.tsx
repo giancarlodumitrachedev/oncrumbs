@@ -3,6 +3,7 @@ import {
   DealsGrid,
   filterDealsByRoute,
   MOCK_FRESHNESS_REFERENCE_ISO,
+  selectWorstTrapAlert,
   UrlSyncedDealsSection,
 } from "@/components/deals";
 import {
@@ -12,7 +13,11 @@ import {
 } from "@/components/filters";
 import { Hero } from "@/components/home/Hero";
 import { HomeRefreshProvider } from "@/components/home/HomeRefreshProvider";
-import { MOCK_CACHED_AT, MOCK_DEALS } from "@/data/mock-deals";
+import {
+  MOCK_CACHED_AT,
+  MOCK_DEALS,
+  MOCK_TRAP_ALERTS,
+} from "@/data/mock-deals";
 import { DEFAULT_GUESTS, DEFAULT_ORIGIN_IATA } from "@/types/search";
 
 const DEFAULT_MILAN_ROUTE_DEALS = filterDealsByRoute(
@@ -23,6 +28,10 @@ const DEFAULT_MILAN_DEALS = applyDealFilters(
   DEFAULT_MILAN_ROUTE_DEALS,
   DEFAULT_DEAL_FILTERS,
   DEFAULT_GUESTS,
+);
+const DEFAULT_MILAN_TRAP_ALERT = selectWorstTrapAlert(
+  MOCK_TRAP_ALERTS,
+  DEFAULT_ORIGIN_IATA,
 );
 
 export default function HomePage() {
@@ -38,6 +47,7 @@ export default function HomePage() {
               guests={DEFAULT_GUESTS}
               cachedAt={MOCK_CACHED_AT}
               referenceNow={MOCK_FRESHNESS_REFERENCE_ISO}
+              trapAlert={DEFAULT_MILAN_TRAP_ALERT}
               toolbarSlot={
                 <FilterBar
                   filters={DEFAULT_DEAL_FILTERS}

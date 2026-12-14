@@ -1,0 +1,32 @@
+@layer components {
+  .frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+    overflow: clip;
+  }
+
+  .sm {
+    inline-size: var(--space-12);
+    block-size: var(--space-12);
+  }
+
+  .md {
+    inline-size: var(--space-16);
+    block-size: var(--space-16);
+  }
+
+  .lg {
+    inline-size: calc(var(--space-16) + var(--space-4));
+    block-size: calc(var(--space-16) + var(--space-4));
+  }
+
+  .image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+}

@@ -10,9 +10,14 @@ import {
 } from "@/components/filters";
 import { useDealsRefresh } from "@/components/home/HomeRefreshProvider";
 import { findDestinationCity } from "@/components/search/destination-search";
-import { MOCK_CACHED_AT, MOCK_DEALS } from "@/data/mock-deals";
+import {
+  MOCK_CACHED_AT,
+  MOCK_DEALS,
+  MOCK_TRAP_ALERTS,
+} from "@/data/mock-deals";
 import {
   QUALITY_FLOOR_MAX_DISTANCE_KM,
+  type TrapAlert,
   type WeekendDeal,
 } from "@/types/deal";
 import {
@@ -27,9 +32,11 @@ import {
   filterDealsByRoute,
   MOCK_FRESHNESS_REFERENCE_ISO,
 } from "./deal-sort";
+import { selectWorstTrapAlert } from "./trap-alert";
 
 export interface UrlSyncedDealsSectionProps {
   deals?: readonly WeekendDeal[];
+  trapAlerts?: readonly TrapAlert[];
   cachedAt?: string;
   referenceNow?: Date | string;
   onSelectDeal?: (deal: WeekendDeal) => void;
@@ -37,6 +44,7 @@ export interface UrlSyncedDealsSectionProps {
 
 export function UrlSyncedDealsSection({
   deals = MOCK_DEALS,
+  trapAlerts = MOCK_TRAP_ALERTS,
   cachedAt = MOCK_CACHED_AT,
   referenceNow = MOCK_FRESHNESS_REFERENCE_ISO,
   onSelectDeal,
@@ -69,14 +77,22 @@ export function UrlSyncedDealsSection({
     ],
   );
 
-  const routeDeals = useMemo(() => {
+  const effectiveTo = useMemo(() => {
     const destCity = findDestinationCity(params.to);
-    const effectiveTo =
-      destCity && destCity.iata.toUpperCase() === params.from.toUpperCase()
-        ? ANYWHERE_DESTINATION
-        : params.to;
-    return filterDealsByRoute(deals, params.from, effectiveTo);
-  }, [deals, params.from, params.to]);
+    return destCity && destCity.iata.toUpperCase() === params.from.toUpperCase()
+      ? ANYWHERE_DESTINATION
+      : params.to;
+  }, [params.from, params.to]);
+
+  const routeDeals = useMemo(
+    () => filterDealsByRoute(deals, params.from, effectiveTo),
+    [deals, params.from, effectiveTo],
+  );
+
+  const worstTrapAlert = useMemo(
+    () => selectWorstTrapAlert(trapAlerts, params.from, effectiveTo),
+    [trapAlerts, params.from, effectiveTo],
+  );
 
   const filteredDeals = useMemo(
     () => applyDealFilters(routeDeals, activeFilters, params.guests),
@@ -143,6 +159,7 @@ export function UrlSyncedDealsSection({
       onRefresh={refresh?.triggerRefresh}
       activeFilterCount={activeCustomFilterCount}
       activeFilters={activeFilters}
+      trapAlert={worstTrapAlert}
       onResetFilters={
         activeCustomFilterCount > 0 ? handleResetFilters : undefined
       }

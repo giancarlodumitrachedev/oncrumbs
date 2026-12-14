@@ -8,7 +8,11 @@ import {
   MOCK_FRESHNESS_REFERENCE_ISO,
   sortDeals,
 } from "@/components/deals";
-import { MOCK_CACHED_AT, MOCK_DEALS } from "@/data/mock-deals";
+import {
+  MOCK_CACHED_AT,
+  MOCK_DEALS,
+  MOCK_TRAP_ALERTS,
+} from "@/data/mock-deals";
 
 afterEach(cleanup);
 
@@ -340,12 +344,46 @@ describe("DealsGrid", () => {
     expect(screen.getByText("Quality floor off")).toBeInTheDocument();
   });
 
+  it("renders TrapAlertBanner when provided with non-empty deals and hides it on empty results", () => {
+    const londonTrap = MOCK_TRAP_ALERTS[0];
+    const { rerender } = render(
+      <DealsGrid
+        deals={MILAN_DEALS}
+        originIata="MIL"
+        guests={2}
+        cachedAt={MOCK_CACHED_AT}
+        trapAlert={londonTrap}
+      />,
+    );
+
+    expect(
+      screen.getByRole("complementary", { name: "Rocco's Trap Alert" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Skipped: London.")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
+
+    rerender(
+      <DealsGrid
+        deals={[]}
+        originIata="MIL"
+        guests={2}
+        cachedAt={MOCK_CACHED_AT}
+        trapAlert={londonTrap}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("complementary", { name: "Rocco's Trap Alert" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("contains zero banned AI-slop words or em/en dashes across active and empty states", () => {
     const { container, rerender } = render(
       <DealsGrid
         deals={MILAN_DEALS}
         originIata="MIL"
         cachedAt={MOCK_CACHED_AT}
+        trapAlert={MOCK_TRAP_ALERTS[0]}
       />,
     );
 
