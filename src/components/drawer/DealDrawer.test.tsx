@@ -159,13 +159,38 @@ describe("DealDrawer", () => {
     expect(drawer.getByText("OPO to MIL")).toBeInTheDocument();
     expect(drawer.getByText("19:30")).toBeInTheDocument();
 
-    // Hotel partner attribution & EU independent-booking notice
+    // Hotel options switcher + partner attribution & EU independent-booking notice
+    expect(
+      drawer.getByRole("heading", { level: 3, name: "Hotel options" }),
+    ).toBeInTheDocument();
     expect(drawer.getByText("Priced via Booking.com")).toBeInTheDocument();
+    const hotelRadios = drawer.getAllByRole("radio");
+    expect(hotelRadios).toHaveLength(3);
+    expect(hotelRadios[1]).toHaveAttribute("aria-checked", "true");
     expect(
       drawer.getByText(
         "You book flight and hotel separately with each partner. OnCrumbs compares prices and does not sell packages.",
       ),
     ).toBeInTheDocument();
+
+    // Switching to Budget hotel recalculates headline and cost table live (€38 + €82 = €120 / €240)
+    fireEvent.click(hotelRadios[0]);
+    expect(hotelRadios[0]).toHaveAttribute("aria-checked", "true");
+    expect(within(table).getByText("€82")).toBeInTheDocument();
+    expect(within(table).getByText("€164")).toBeInTheDocument();
+    expect(within(table).getByText("€120")).toBeInTheDocument();
+    expect(within(table).getByText("€240")).toBeInTheDocument();
+    expect(
+      drawer.getByText("Splits 1 double room (€164) between 2 travelers."),
+    ).toBeInTheDocument();
+
+    // Switching to Upgrade hotel recalculates live (€38 + €158 = €196 / €392)
+    fireEvent.click(hotelRadios[2]);
+    expect(hotelRadios[2]).toHaveAttribute("aria-checked", "true");
+    expect(within(table).getByText("€158")).toBeInTheDocument();
+    expect(within(table).getByText("€316")).toBeInTheDocument();
+    expect(within(table).getByText("€196")).toBeInTheDocument();
+    expect(within(table).getByText("€392")).toBeInTheDocument();
 
     // Hero image falls back cleanly to IATA tile on load error
     fireEvent.error(heroImg);

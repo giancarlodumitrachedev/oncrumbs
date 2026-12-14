@@ -102,6 +102,21 @@ export function Sheet({
       previousFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      const scrollbarWidth = Math.max(0, window.innerWidth - htmlEl.clientWidth);
+      const prevHtmlOverflow = htmlEl.style.overflow;
+      const prevHtmlScrollbarGutter = htmlEl.style.scrollbarGutter;
+      const prevBodyOverflow = bodyEl.style.overflow;
+      const prevBodyPaddingRight = bodyEl.style.paddingRight;
+
+      htmlEl.style.overflow = "hidden";
+      htmlEl.style.scrollbarGutter = "auto";
+      bodyEl.style.overflow = "hidden";
+      if (scrollbarWidth > 0) {
+        bodyEl.style.paddingRight = `${scrollbarWidth}px`;
+      }
+
       if (!dialog.open) {
         if (typeof dialog.showModal === "function") {
           dialog.showModal();
@@ -118,6 +133,10 @@ export function Sheet({
       }
 
       return () => {
+        htmlEl.style.overflow = prevHtmlOverflow;
+        htmlEl.style.scrollbarGutter = prevHtmlScrollbarGutter;
+        bodyEl.style.overflow = prevBodyOverflow;
+        bodyEl.style.paddingRight = prevBodyPaddingRight;
         if (dialog.open) {
           if (typeof dialog.close === "function") {
             dialog.close();

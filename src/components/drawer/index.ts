@@ -4,6 +4,12 @@ export {
   type DealDrawerProps,
 } from "./DealDrawer";
 export {
+  HOTEL_TIER_LABELS,
+  HotelTierSwitcher,
+  sortHotelsByTier,
+  type HotelTierSwitcherProps,
+} from "./HotelTierSwitcher";
+export {
   formatAirportLocalDateTime,
   formatFlightDuration,
   getDealDrawerBreakdown,

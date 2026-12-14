@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 17 / 55
-- **Next Phase:** Phase 18
+- **Current Phase Completed:** 18 / 55
+- **Next Phase:** Phase 19
 - **Active Chat Block:** Chat 4 in progress (Phases 16–20)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` ready for refresh at end of Chat 4 (after Phase 20).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 18: Top-3 Curated Hotel Switcher (Budget / Value / Upgrade)
+- **Files touched:** Created `src/components/drawer/HotelTierSwitcher.tsx`, `HotelTierSwitcher.module.css`, and `HotelTierSwitcher.test.tsx`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/ui/Sheet.tsx` (+ `Sheet.test.tsx`).
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (35 files / 139 tests passed), `npm run build` (0 — `/` stays statically prerendered), `npx impeccable detect src/` (0 anti-patterns across 124 files), and live CDP `impeccable detect` on `/?deal=deal-mil-krk-2027-01-15-fri-sun` at `360x800` & `1440x900` (0 findings).
+- **Browser check (`360px` & `1440px` + `200%` zoom):** Verified via headless Edge CDP + screenshots (`scrollWidth 360 <= 360` at 360px, `1440 <= 1440` at 1440px with `htmlClientWidthOpen: 1440`, `dialogRight: 1440`, `backgroundScrolled: false` on wheel over backdrop, `h1ShiftPx: 0`, `scrollYPreserved: true` on Escape; `"Priced via Aviasales"` & `"Priced via Booking.com"` matched identically at `12px`/`500`/`rgb(86, 77, 94)` with `rightAlignedDeltaPx: 0`; Krakow live switch `€118` -> `Budget €102` -> `Upgrade €168` updated total & table instantly; `200%` text zoom `panelScrollW 360 === 360`, `bodyScrollW 345 === 345`; `0` console/non-prefetch errors).
+- **Decisions/gotchas:** Locked `documentElement`/`body` overflow with `scrollbarGutter = "auto"` and exact `scrollbarWidth` right-padding compensation in `Sheet.tsx` to eliminate Windows desktop double scrollbars and pre-Chrome-144 backdrop wheel bleed with `0px` layout shift; used a roving-tabindex `role="radiogroup"` (no `<ul>` wrapper per ARIA accessibility guidance) with `line-clamp: 2` hotel names, `slice(0, 2)` perk cap, and deal-ID-keyed state reset; avoided banned word `"curated"` in UI copy (`"Hotel options"`).
+- **Next:** Commit Phase 18 and begin Phase 19 (2-Step Independent Booking Checklist & Sticky Footer).
 
 ### Phase 17: Transparent Total-Cost Breakdown & Flight Summary
 - **Files touched:** Created `src/components/drawer/drawer-format.ts` and `src/components/drawer/drawer-format.test.ts`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/deals/UrlSyncedDealsSection.test.tsx`.

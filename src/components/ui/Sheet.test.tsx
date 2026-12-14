@@ -56,10 +56,13 @@ describe("Sheet", () => {
 
   afterEach(() => {
     cleanup();
+    document.documentElement.style.overflow = "";
+    document.documentElement.style.scrollbarGutter = "";
     document.body.style.overflow = "";
+    document.body.style.paddingRight = "";
   });
 
-  it("opens via native showModal with closedby=any, links aria attributes, traps Tab focus, leaves body overflow untouched, and restores focus on close", () => {
+  it("opens via native showModal with closedby=any, links aria attributes, traps Tab focus, locks root scroll without leaking on close, and restores focus", () => {
     render(<SheetHarness />);
 
     const trigger = screen.getByRole("button", { name: "Open sheet" });
@@ -67,7 +70,9 @@ describe("Sheet", () => {
     fireEvent.click(trigger);
 
     expect(showModalSpy).toHaveBeenCalledTimes(1);
-    expect(document.body.style.overflow).toBe("");
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(document.documentElement.style.scrollbarGutter).toBe("auto");
+    expect(document.body.style.overflow).toBe("hidden");
 
     const dialog = document.querySelector("dialog") as HTMLDialogElement;
     expect(dialog).toHaveAttribute("open");
@@ -88,9 +93,12 @@ describe("Sheet", () => {
     fireEvent.keyDown(dialog, { key: "Tab" });
     expect(document.activeElement).toBe(closeBtn);
 
-    // Escape closes and restores focus to trigger
+    // Escape closes, unlocks root scroll, and restores focus to trigger
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(closeSpy).toHaveBeenCalled();
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.documentElement.style.scrollbarGutter).toBe("");
+    expect(document.body.style.overflow).toBe("");
     expect(document.activeElement).toBe(trigger);
   });
 

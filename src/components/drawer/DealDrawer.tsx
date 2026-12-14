@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/states";
 import { Badge, Sheet } from "@/components/ui";
 import type { GuestCount, HotelOffer, WeekendDeal } from "@/types/deal";
 import { getDealDrawerBreakdown } from "./drawer-format";
+import { HotelTierSwitcher } from "./HotelTierSwitcher";
 import styles from "./DealDrawer.module.css";
 
 const DRAWER_HERO_SIZES = "(max-width: 767px) calc(100vw - 32px), 432px";
@@ -21,13 +22,15 @@ export interface DealDrawerProps {
   onClose: () => void;
   /** Optional traveler count override; recalculates per-person hotel split dynamically */
   guests?: GuestCount;
-  /** Optional active hotel tier override (used by Phase 18 hotel switcher) */
+  /** Optional controlled hotel override; defaults to deal.selectedHotel and updates live via HotelTierSwitcher */
   selectedHotel?: HotelOffer;
+  /** Called whenever the user picks a Budget, Value, or Upgrade hotel tier */
+  onSelectHotel?: (hotel: HotelOffer) => void;
   /** Optional fallback focus resolver on close (defaults to the matching DealCard trigger) */
   getReturnFocusElement?: () => HTMLElement | null;
   /** Optional header controls placed next to the close button (Phase 20 Share Deal) */
   headerActions?: ReactNode;
-  /** Optional hotel selection slot replacing the default Phase 17 selected-hotel summary (Phase 18) */
+  /** Optional custom slot overriding the default HotelTierSwitcher section */
   hotelSlot?: ReactNode;
   /** Optional pinned footer slot (Phase 19 2-step independent booking panel) */
   footer?: ReactNode;
@@ -60,6 +63,7 @@ export function DealDrawer({
   onClose,
   guests,
   selectedHotel,
+  onSelectHotel,
   getReturnFocusElement,
   headerActions,
   hotelSlot,
@@ -72,12 +76,42 @@ export function DealDrawer({
   const hotelHeadingId = useId();
   const lastDealIdRef = useRef<string | null>(deal?.id ?? null);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const [hotelSelection, setHotelSelection] = useState<{
+    dealId: string | null;
+    hotelId: string | null;
+  }>({
+    dealId: deal?.id ?? null,
+    hotelId: deal?.selectedHotel.id ?? null,
+  });
 
   useEffect(() => {
     if (deal?.id) {
       lastDealIdRef.current = deal.id;
     }
   }, [deal?.id]);
+
+  const activeHotel = (() => {
+    if (!deal) return undefined;
+    if (selectedHotel) return selectedHotel;
+    if (hotelSelection.dealId === deal.id && hotelSelection.hotelId) {
+      return (
+        deal.hotels.find(
+          (candidate) => candidate.id === hotelSelection.hotelId,
+        ) ?? deal.selectedHotel
+      );
+    }
+    return deal.selectedHotel;
+  })();
+
+  const handleSelectHotel = useCallback(
+    (hotel: HotelOffer) => {
+      if (deal) {
+        setHotelSelection({ dealId: deal.id, hotelId: hotel.id });
+      }
+      onSelectHotel?.(hotel);
+    },
+    [deal, onSelectHotel],
+  );
 
   const resolveReturnFocus = useCallback(() => {
     if (getReturnFocusElement) {
@@ -91,7 +125,7 @@ export function DealDrawer({
   }, [getReturnFocusElement]);
 
   const breakdown = deal
-    ? getDealDrawerBreakdown(deal, guests, selectedHotel)
+    ? getDealDrawerBreakdown(deal, guests, activeHotel)
     : null;
   const effectiveDeal = breakdown?.deal ?? null;
   const originCity = effectiveDeal
@@ -144,6 +178,13 @@ export function DealDrawer({
       {effectiveDeal && breakdown ? (
         children ?? (
           <div className={styles.stack} data-deal-drawer-id={effectiveDeal.id}>
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              {breakdown.hotel.name} selected, {breakdown.totalPerPersonLabel}{" "}
+              {breakdown.guests === 2
+                ? `per person, ${breakdown.totalGroupLabel} for 2.`
+                : "total."}
+            </p>
+
             {/* City 16:10 hero photo + optional Rocco's Pick / Trap Alert badge */}
             <div className={styles.heroBlock}>
               <div className={styles.heroMedia}>
@@ -319,7 +360,7 @@ export function DealDrawer({
               </div>
             </section>
 
-            {/* Flight Summary: Outbound + Return Times, Airline, Stops Badge, Partner Attribution */}
+            {/* Flight Summary: Cohesive Section Header + Airline/Stops + Outbound/Return Legs */}
             <section
               aria-labelledby={flightHeadingId}
               className={styles.section}
@@ -328,6 +369,15 @@ export function DealDrawer({
                 <h3 id={flightHeadingId} className={styles.sectionHeading}>
                   Flight summary
                 </h3>
+                <span className={styles.partnerTag}>
+                  Priced via {effectiveDeal.flight.partnerName}
+                </span>
+              </div>
+
+              <div className={styles.flightMetaRow}>
+                <span className={styles.airlineName}>
+                  {effectiveDeal.flight.airline}
+                </span>
                 <Badge
                   variant="neutral"
                   showIcon={false}
@@ -335,23 +385,11 @@ export function DealDrawer({
                 >
                   {breakdown.stopsLabel}
                 </Badge>
-              </div>
-
-              <div className={styles.flightMetaRow}>
-                <span className={styles.airlineName}>
-                  {effectiveDeal.flight.airline}
-                </span>
                 <span className={styles.metaDot} aria-hidden="true">
                   ·
                 </span>
                 <span className={styles.flightMetaText}>
                   {breakdown.durationLabel} flight
-                </span>
-                <span className={styles.metaDot} aria-hidden="true">
-                  ·
-                </span>
-                <span className={styles.flightMetaText}>
-                  Priced via {effectiveDeal.flight.partnerName}
                 </span>
               </div>
 
@@ -390,7 +428,7 @@ export function DealDrawer({
               </ol>
             </section>
 
-            {/* Hotel slot (default selected-hotel summary in Phase 17; replaced by Top-3 switcher in Phase 18) */}
+            {/* Phase 18: Top-3 Hotel Tier Switcher (Budget / Value / Upgrade) */}
             {hotelSlot ?? (
               <section
                 aria-labelledby={hotelHeadingId}
@@ -398,35 +436,21 @@ export function DealDrawer({
               >
                 <div className={styles.sectionHeaderRow}>
                   <h3 id={hotelHeadingId} className={styles.sectionHeading}>
-                    Selected hotel
+                    Hotel options
                   </h3>
                   <span className={styles.partnerTag}>
                     Priced via {breakdown.hotel.partnerName}
                   </span>
                 </div>
 
-                <div className={styles.hotelSummaryRow}>
-                  <div className={styles.hotelMain}>
-                    <span className={styles.hotelName}>
-                      {breakdown.hotel.name}
-                    </span>
-                    <span className={styles.hotelMeta}>
-                      {breakdown.hotelStarsLabel} · {breakdown.hotelRatingLabel}{" "}
-                      · {breakdown.hotelDistanceLabel} to center
-                    </span>
-                  </div>
-                  <div className={styles.hotelPriceBlock}>
-                    <data
-                      value={breakdown.hotelRoomTotalEur}
-                      className={styles.hotelPrice}
-                    >
-                      {breakdown.hotelRoomTotalLabel}
-                    </data>
-                    <span className={styles.hotelPriceCaption}>
-                      {breakdown.dates.nights} nights room
-                    </span>
-                  </div>
-                </div>
+                <HotelTierSwitcher
+                  hotels={effectiveDeal.hotels}
+                  selectedHotelId={breakdown.hotel.id}
+                  guests={breakdown.guests}
+                  nights={breakdown.dates.nights}
+                  labelledById={hotelHeadingId}
+                  onSelectHotel={handleSelectHotel}
+                />
               </section>
             )}
 
