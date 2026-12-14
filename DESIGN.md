@@ -208,7 +208,7 @@ A restrained, ink-first palette anchored on pure white paper and deep plum autho
 ### Hierarchy
 - **Display** (`Outfit` 900, `clamp(1.75rem, 4vw, 2.5rem)`, line-height `1.14`, tracking `-0.03em`): Hero `h1` headline ("Travel anywhere on crumbs.").
 - **Headline** (`Outfit` 800, `1.5rem` / `24px`, line-height `1.14`, tracking `-0.03em`): Section headings (`DealsGrid` `h2`, navbar wordmark at `>= 480px`, IATA fallback code).
-- **Title** (`Outfit` 700–800, `1.25rem` / `20px`, line-height `1.14`–`1.25`, tracking `-0.025em` to `-0.03em`): `h3` headings, `Sheet` drawer titles (`800`), footer wordmark, and `DealCard` city names (`1.125rem` compact -> `1.25rem` standard -> `1.375rem` roomy container).
+- **Title** (`Outfit` 700–800, `1.25rem` / `20px`, line-height `1.14`–`1.25`, tracking `-0.025em` to `-0.03em`): `h3` headings, `Sheet` drawer titles (`800`), footer wordmark, and `DealCard` city names (`1.125rem` compact -> `1.25rem` standard and roomy containers).
 - **Price Total** (`Inter` 700, `1.5rem` standard / `1.25rem` compact, line-height `1.15`, tracking `-0.02em`, `tabular-nums`): Primary combined euro total on `DealCard` alongside a `0.875rem` `600` per-person/total unit label.
 - **Body** (`Inter` 400–600, `1rem` / `16px`, line-height `1.5`, max measure `65ch`): Default prose, Hero subline (`1.125rem` at `>= 768px`), medium/large button labels (`700`), and mandatory `>= 16px` mobile `<input>`/`<select>` values preventing iOS Safari auto-zoom.
 - **Body Small** (`Inter` 500–600, `0.875rem` / `14px`, line-height `1.45`): Split math lines (`Flight €38 + 4★ Hotel €104`), weekend dates, dropdown city rows, sort pill labels, footer links, and deal counts.

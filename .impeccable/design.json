@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T08:55:00+01:00",
+  "title": "Design System: OnCrumbs",
+  "extensions": {
+    "colorMeta": {
+      "deep-pigeon-plum": {
+        "role": "primary",
+        "displayName": "Deep Pigeon Plum",
+        "canonical": "#2d1b3d",
+        "tonalRamp": [
+          "#190e22",
+          "#2d1b3d",
+          "#452e59",
+          "#604777",
+          "#7f6795",
+          "#a18db4",
+          "#c9bdd5",
+          "#f0ebf4"
+        ]
+      },
+      "acid-lime": {
+        "role": "primary",
+        "displayName": "Acid Lime",
+        "canonical": "#b8f527",
+        "tonalRamp": [
+          "#233203",
+          "#3e5807",
+          "#5d820c",
+          "#7faf14",
+          "#9fd71e",
+          "#b8f527",
+          "#d7fa7f",
+          "#f2fdd5"
+        ]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#242424",
+          "#424242",
+          "#636363",
+          "#878787",
+          "#adadad",
+          "#d1d1d1",
+          "#ededed",
+          "#ffffff"
+        ]
+      },
+      "soft-warm-grey": {
+        "role": "neutral",
+        "displayName": "Soft Warm Grey",
+        "canonical": "#f3f1ee",
+        "tonalRamp": [
+          "#262422",
+          "#423f3b",
+          "#635f59",
+          "#86817a",
+          "#aba59e",
+          "#cbc6bf",
+          "#e4e0db",
+          "#f3f1ee"
+        ]
+      },
+      "muted-plum-slate": {
+        "role": "neutral",
+        "displayName": "Muted Plum-Slate",
+        "canonical": "#564d5e",
+        "tonalRamp": [
+          "#211d25",
+          "#3a3340",
+          "#564d5e",
+          "#746a7d",
+          "#948b9c",
+          "#b4adbb",
+          "#d5d0da",
+          "#f1eff3"
+        ]
+      },
+      "plum-hairline": {
+        "role": "neutral",
+        "displayName": "Plum Hairline",
+        "canonical": "rgb(45 27 61 / 10%)",
+        "tonalRamp": [
+          "rgb(45 27 61 / 80%)",
+          "rgb(45 27 61 / 60%)",
+          "rgb(45 27 61 / 40%)",
+          "rgb(45 27 61 / 25%)",
+          "rgb(45 27 61 / 16%)",
+          "rgb(45 27 61 / 10%)",
+          "rgb(45 27 61 / 6%)",
+          "rgb(45 27 61 / 3%)"
+        ]
+      },
+      "plum-border-strong": {
+        "role": "neutral",
+        "displayName": "Plum Border Strong",
+        "canonical": "rgb(45 27 61 / 20%)",
+        "tonalRamp": [
+          "rgb(45 27 61 / 85%)",
+          "rgb(45 27 61 / 65%)",
+          "rgb(45 27 61 / 48%)",
+          "rgb(45 27 61 / 32%)",
+          "rgb(45 27 61 / 20%)",
+          "rgb(45 27 61 / 12%)",
+          "rgb(45 27 61 / 7%)",
+          "rgb(45 27 61 / 4%)"
+        ]
+      },
+      "plum-surface-hover": {
+        "role": "neutral",
+        "displayName": "Plum Surface Hover",
+        "canonical": "rgb(45 27 61 / 5%)",
+        "tonalRamp": [
+          "rgb(45 27 61 / 64%)",
+          "rgb(45 27 61 / 48%)",
+          "rgb(45 27 61 / 32%)",
+          "rgb(45 27 61 / 20%)",
+          "rgb(45 27 61 / 12%)",
+          "rgb(45 27 61 / 8%)",
+          "rgb(45 27 61 / 5%)",
+          "rgb(45 27 61 / 2%)"
+        ]
+      },
+      "plum-backdrop": {
+        "role": "neutral",
+        "displayName": "Plum Backdrop",
+        "canonical": "rgb(45 27 61 / 48%)",
+        "tonalRamp": [
+          "rgb(45 27 61 / 88%)",
+          "rgb(45 27 61 / 72%)",
+          "rgb(45 27 61 / 58%)",
+          "rgb(45 27 61 / 48%)",
+          "rgb(45 27 61 / 34%)",
+          "rgb(45 27 61 / 22%)",
+          "rgb(45 27 61 / 12%)",
+          "rgb(45 27 61 / 5%)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero h1 headline only (Outfit 900, fluid clamp)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2 headings, desktop navbar wordmark, and IATA photo fallbacks."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3 headings, DealCard city titles, Sheet titles, and footer wordmark."
+      },
+      "price-total": {
+        "displayName": "Price Total",
+        "purpose": "Bold tabular-nums combined Flight + Hotel euro totals on DealCard."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default prose (65ch max), medium/large button text, and 16px+ mobile inputs."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Split math lines, weekend dates, sort pills, dropdown cities, and footer links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Search field labels, hotel rating/distance rows, and sub-price metadata."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Rocco's Pick, Trap Alert, freshness pills, and uppercase tabular IATA chips."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "0 1px 3px rgb(45 27 61 / 8%)",
+        "purpose": "Resting structural grounding for DealCard, SearchBar, and StickySearchSummary."
+      },
+      {
+        "name": "shadow-float",
+        "value": "0 12px 32px rgb(45 27 61 / 14%)",
+        "purpose": "Elevated overlay lift for autocomplete dropdowns, WeekendPicker popover, and desktop Sheet drawers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Button presses, pill toggles, dropdown row feedback, and chevron rotation."
+      },
+      {
+        "name": "duration-base",
+        "value": "200ms",
+        "purpose": "Card hover lift, photo scale, sticky bar reveal, and Sheet drawer entrance."
+      },
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Crisp deceleration curve for all transform and opacity transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xs-brand", "value": "480px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg-popover", "value": "960px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "container-card-standard", "value": "304px" },
+      { "name": "container-card-roomy", "value": "420px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Lime Button",
+      "kind": "button",
+      "refersTo": "button-primary-lime",
+      "description": "High-visibility Acid Lime fill with Deep Pigeon Plum ink, reserved strictly for primary Search CTAs.",
+      "html": "<button type=\"button\" class=\"ds-btn-lime\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><span>Search</span></button>",
+      "css": ".ds-btn-lime { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: var(--radius-md, 12px); background: var(--accent-lime, #b8f527); color: var(--ink-primary, #2d1b3d); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 1rem; font-weight: 700; line-height: 1.2; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-lime:hover { opacity: 0.9; } .ds-btn-lime:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-btn-lime:active { transform: scale(0.98); }"
+    },
+    {
+      "name": "Primary Plum Button",
+      "kind": "button",
+      "refersTo": "button-primary-plum",
+      "description": "Authoritative Deep Pigeon Plum action used for View Deal card buttons and primary confirmations.",
+      "html": "<button type=\"button\" class=\"ds-btn-plum\">View Deal</button>",
+      "css": ".ds-btn-plum { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-md, 12px); background: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 700; line-height: 1.2; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-plum:hover { opacity: 0.9; } .ds-btn-plum:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-btn-plum:active { transform: scale(0.98); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hairline-bordered secondary action for drawer close controls and secondary resets.",
+      "html": "<button type=\"button\" class=\"ds-btn-ghost\">Reset filters</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong, rgb(45 27 61 / 20%)); border-radius: var(--radius-md, 12px); background: transparent; color: var(--ink-primary, #2d1b3d); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 700; line-height: 1.2; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-ghost:hover { background: var(--surface-subtle, #f3f1ee); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-btn-ghost:active { transform: scale(0.98); }"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-roccos-pick",
+      "description": "Pill signifiers for Rocco's Pick (lime star on plum), Trap Alert (plum border on white), and neutral freshness metadata.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-rocco\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z\"/></svg><span>Rocco's Pick</span></span><span class=\"ds-badge ds-badge-trap\">Trap Alert</span><span class=\"ds-badge ds-badge-neutral\">Updated 18m ago</span></div>",
+      "css": ".ds-badge-row { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid transparent; border-radius: var(--radius-pill, 9999px); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-badge-rocco { background: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); } .ds-badge-rocco svg { color: var(--accent-lime, #b8f527); } .ds-badge-trap { background: var(--surface-canvas, #ffffff); border-color: var(--ink-primary, #2d1b3d); color: var(--ink-primary, #2d1b3d); } .ds-badge-neutral { background: var(--surface-subtle, #f3f1ee); border-color: var(--border-hairline, rgb(45 27 61 / 10%)); color: var(--ink-secondary, #564d5e); }"
+    },
+    {
+      "name": "Sort Pill Group",
+      "kind": "chip",
+      "refersTo": "sort-pill",
+      "description": "44px instant-sort pill buttons above the DealsGrid with pressed state flipping to Deep Pigeon Plum.",
+      "html": "<div class=\"ds-sort-row\" role=\"group\" aria-label=\"Sort deals\"><button type=\"button\" class=\"ds-sort-pill\" aria-pressed=\"true\">Best Value</button><button type=\"button\" class=\"ds-sort-pill\" aria-pressed=\"false\">Cheapest</button><button type=\"button\" class=\"ds-sort-pill\" aria-pressed=\"false\">Top Rated</button></div>",
+      "css": ".ds-sort-row { display: inline-flex; flex-wrap: wrap; gap: 8px; } .ds-sort-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong, rgb(45 27 61 / 20%)); border-radius: var(--radius-pill, 9999px); background: var(--surface-canvas, #ffffff); color: var(--ink-primary, #2d1b3d); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-sort-pill[aria-pressed='true'] { background: var(--ink-primary, #2d1b3d); border-color: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); } .ds-sort-pill:not([aria-pressed='true']):hover { background: var(--surface-subtle, #f3f1ee); border-color: var(--ink-primary, #2d1b3d); } .ds-sort-pill[aria-pressed='true']:hover { opacity: 0.92; } .ds-sort-pill:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-sort-pill:active { transform: scale(0.98); }"
+    },
+    {
+      "name": "Search Input Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Soft Warm Grey inset field inside SearchBar with 12px secondary label and 16px+ plum input value.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-origin\">From</label><input id=\"ds-origin\" class=\"ds-field-input\" type=\"text\" value=\"Milan (MIL)\" /></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; justify-content: center; min-height: 64px; width: 240px; padding: 8px 12px 4px; background: var(--surface-subtle, #f3f1ee); border: 1px solid transparent; border-radius: var(--radius-sm, 6px); } .ds-field:hover { border-color: var(--border-strong, rgb(45 27 61 / 20%)); } .ds-field:has(.ds-field-input:focus-visible) { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-field-label { font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; line-height: 1.25; color: var(--ink-secondary, #564d5e); } .ds-field-input { width: 100%; min-height: 44px; margin-top: -4px; padding: 0; border: 0; background: transparent; font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink-primary, #2d1b3d); } .ds-field-input:focus-visible { outline: 2px solid transparent; }"
+    },
+    {
+      "name": "Navbar Header",
+      "kind": "nav",
+      "refersTo": "navbar",
+      "description": "Single-row 64px sticky white header with Outfit wordmark, Acid Lime crumb specks, and 44px nav links.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-brand\"><span class=\"ds-nav-wordmark\">OnCrumbs</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M8.5 4.8L20.2 3.8C21.6 3.7 22.1 4.6 21.6 5.9L19.6 11.4C19.2 12.6 18.2 12.9 17.2 12.4L8.2 8.2C7.2 7.7 7.1 6.8 7.4 5.9C7.6 5.2 7.9 4.9 8.5 4.8Z\" fill=\"#b8f527\"/><path d=\"M3.4 12.8C3.3 11.9 4.0 11.6 4.8 11.9L6.1 12.4C6.7 12.6 7.1 13.0 7.4 13.6L10.4 18.8C11.0 19.8 10.5 20.6 9.5 20.9L5.2 21.8C4.2 22.0 3.7 21.4 3.6 20.4L3.4 12.8Z\" fill=\"#b8f527\"/></svg></div><nav class=\"ds-nav-links\" aria-label=\"Primary\"><a href=\"#deals\" class=\"ds-nav-link\">Deals</a><a href=\"#how\" class=\"ds-nav-link\">How it works</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; width: 100%; max-width: 640px; padding: 0 24px; background: var(--surface-canvas, #ffffff); border-bottom: 1px solid var(--border-hairline, rgb(45 27 61 / 10%)); } .ds-nav-brand { display: inline-flex; align-items: flex-end; gap: 2px; } .ds-nav-wordmark { font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 1.5rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--ink-primary, #2d1b3d); } .ds-nav-links { display: inline-flex; align-items: center; gap: 12px; } .ds-nav-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm, 6px); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 1rem; font-weight: 600; color: var(--ink-primary, #2d1b3d); text-decoration: none; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-nav-link:hover { background: var(--surface-subtle, #f3f1ee); } .ds-nav-link:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-nav-link:active { background: var(--surface-hover, rgb(45 27 61 / 5%)); transform: scale(0.98); }"
+    },
+    {
+      "name": "Weekend Deal Card",
+      "kind": "card",
+      "refersTo": "deal-card",
+      "description": "Signature 4-layer metasearch card showing 16:10 city slot, dates, transparent Flight + Hotel math, and tabular total + plum CTA.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"><span class=\"ds-card-pill\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z\"/></svg>Rocco's Pick</span><span class=\"ds-card-iata\">OPO</span><span class=\"ds-card-cap\">16:10 City Photo</span></div><div class=\"ds-card-head\"><div class=\"ds-card-title-row\"><h3 class=\"ds-card-city\">Porto</h3><span class=\"ds-card-country\">Portugal</span></div><div class=\"ds-card-dates\">Fri 18 Dec – Sun 20 Dec · Direct</div></div><div class=\"ds-card-math\"><p class=\"ds-card-split\">Flight €38 <span class=\"ds-card-plus\">+</span> 4★ Hotel €104</p><p class=\"ds-card-hotel\">Hotel Ribeira Central · 8.7/10 · 0.9 km</p></div><div class=\"ds-card-foot\"><div class=\"ds-card-price\"><span class=\"ds-card-amount\">€142</span><span class=\"ds-card-unit\">/ person</span><span class=\"ds-card-sub\">€284 total for 2</span></div><button type=\"button\" class=\"ds-card-cta\">View Deal</button></div></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; width: 340px; background: var(--surface-canvas, #ffffff); border: 1px solid var(--border-hairline, rgb(45 27 61 / 10%)); border-radius: var(--radius-md, 12px); box-shadow: var(--shadow-card, 0 1px 3px rgb(45 27 61 / 8%)); overflow: hidden; transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1); } .ds-card:hover { border-color: var(--border-strong, rgb(45 27 61 / 20%)); transform: translateY(-2px); } .ds-card-media { position: relative; aspect-ratio: 16 / 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--surface-subtle, #f3f1ee); } .ds-card-pill { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: var(--radius-pill, 9999px); background: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; } .ds-card-pill svg { color: var(--accent-lime, #b8f527); } .ds-card-iata { font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 1.5rem; font-weight: 800; color: var(--ink-primary, #2d1b3d); font-variant-numeric: tabular-nums; } .ds-card-cap { font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; color: var(--ink-secondary, #564d5e); } .ds-card-head { padding: 16px 16px 8px; } .ds-card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .ds-card-city { margin: 0; font-family: var(--font-display, 'Outfit', system-ui, sans-serif); font-size: 1.25rem; font-weight: 800; line-height: 1.14; letter-spacing: -0.025em; color: var(--ink-primary, #2d1b3d); } .ds-card-country { font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 500; color: var(--ink-secondary, #564d5e); } .ds-card-dates { margin-top: 4px; font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-secondary, #564d5e); } .ds-card-math { padding: 0 16px 12px; } .ds-card-split { margin: 0; font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-primary, #2d1b3d); } .ds-card-plus { color: var(--ink-secondary, #564d5e); font-weight: 500; } .ds-card-hotel { margin: 4px 0 0; font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-secondary, #564d5e); } .ds-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 16px; border-top: 1px solid var(--border-hairline, rgb(45 27 61 / 10%)); } .ds-card-price { display: flex; flex-direction: column; font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-card-amount { font-size: 1.5rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink-primary, #2d1b3d); } .ds-card-unit { font-size: 0.75rem; font-weight: 600; color: var(--ink-secondary, #564d5e); } .ds-card-sub { font-size: 0.75rem; font-weight: 500; color: var(--ink-secondary, #564d5e); } .ds-card-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-md, 12px); background: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1), transform 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-card-cta:hover { opacity: 0.9; } .ds-card-cta:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-card-cta:active { transform: scale(0.98); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departure Board Ledger",
+    "overview": "OnCrumbs pairs the clinical scannability of a European station departure board with the blunt honesty of a street-smart ledger. Eighty percent of every screen stays stripped-back search utility — pure white canvas, crisp tabular math, and uncluttered 16:10 city photography — while the remaining twenty percent carries Rocco's dry Acid Lime accent and street-pigeon wit in non-blocking moments.\n\nEverything in the system exists to expose real combined weekend totals (Flight + Quality Hotel) without OTA theater. We reject purple or cyan gradients, glassmorphism blur on scrolling chrome, sparkle or rocket SaaS icons, heavy drop-shadow stacking, Acid Lime text or hairlines on white, and manufactured urgency spam (\"Only 1 room left!\"). Every surface earns its pixel through contrast, alignment, and transparent pricing.",
+    "keyCharacteristics": [
+      "Pure white canvas (~60%) with Soft Warm Grey (#f3f1ee) utility strips so city photography and euro totals lead.",
+      "Deep Pigeon Plum (#2d1b3d) authority ink paired with disciplined Acid Lime (#b8f527) fills reserved for primary Search CTAs, selection highlights, and dark-backed Rocco accents.",
+      "Outfit display headlines anchored over Inter UI copy, enforcing tabular-nums across every price, date, IATA code, count, and rating.",
+      "Flat-first hierarchy built on 1px plum-tinted hairlines and restrained structural shadows (0 1px 3px resting cards, 0 12px 32px floating overlays).",
+      "Mobile-resilient ergonomics from 360px to 1440px: 44px minimum touch targets, 16px+ form inputs, container-query deal cards, and CSS subgrid row alignment."
+    ],
+    "rules": [
+      {
+        "name": "The Lime-on-Plum Law",
+        "body": "Acid Lime (#b8f527) is strictly a solid background fill topped with Deep Pigeon Plum (#2d1b3d) ink at 12.1:1 AAA contrast, a ::selection highlight, Rocco's crumb/pillow marks, or a star icon inside a solid #2d1b3d badge. Never render Acid Lime text, icons, or hairline borders directly on white (#ffffff) or Soft Warm Grey (#f3f1ee).",
+        "section": "colors"
+      },
+      {
+        "name": "The Sixty-Percent Canvas Rule",
+        "body": "Keep roughly 60% of every viewport Pure White (#ffffff) so 16:10 destination photography and Flight + Hotel totals carry the screen; use Soft Warm Grey (#f3f1ee) strictly for inset fields, empty states, skeletons, and footer grounding.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Ledger Rule",
+        "body": "Apply font-variant-numeric: tabular-nums to every euro amount, date range, stay duration, IATA airport chip, hotel rating, distance, freshness timestamp, and deal count so numbers scan vertically and never jitter when toggling solo versus sharing or changing sort order.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Before Shadow Rule",
+        "body": "Reach first for 1px plum-tinted hairlines (rgb(45 27 61 / 10%) passive, rgb(45 27 61 / 20%) interactive) and tonal #f3f1ee fills. Reserve --shadow-card (0 1px 3px rgb(45 27 61 / 8%)) for bounded cards and search bars, and --shadow-float (0 12px 32px rgb(45 27 61 / 14%)) strictly for popovers, dropdowns, and desktop drawers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Deep Pigeon Plum (#2d1b3d) on Pure White (#ffffff) for primary ink and View Deal buttons, and reserve Acid Lime (#b8f527) strictly as a solid fill with #2d1b3d ink on top or a dark-backed Rocco's Pick star.",
+      "Do apply Outfit (700/800/900) only to headings and the OnCrumbs wordmark, and Inter (400/500/600/700) with font-variant-numeric: tabular-nums to all UI copy, prices, dates, IATA codes, and ratings.",
+      "Do keep all spacing on the 4px/8px token scale (4, 8, 12, 16, 24, 32, 48, 64px) with inner card padding (12px–16px) strictly smaller than the 24px outer grid gap.",
+      "Do give every interactive control at least 44×44px touch area with 8px minimum separation, >= 16px input font-size on mobile, and a 2px solid #2d1b3d :focus-visible outline with 2px offset.",
+      "Do guard pointer hover effects with @media (hover: hover) and (pointer: fine), animate only transform and opacity (150ms–200ms cubic-bezier(0.2, 0, 0, 1)), and respect @media (prefers-reduced-motion: reduce).",
+      "Do register @layer reset, tokens, base, layout, components, utilities; by importing globals.css before components in root layout, and keep 16:10 card photos framed with explicit aspect-ratio, object-fit: cover, and overflow: clip."
+    ],
+    "donts": [
+      "Don't place Acid Lime (#b8f527) text, icons, or thin borders directly on white (#ffffff) or Soft Warm Grey (#f3f1ee).",
+      "Don't use purple, indigo, or cyan gradients, glow blobs, glassmorphism (backdrop-filter: blur), dark-mode neon styling, or heavy shadow-xl + thick border stacking.",
+      "Don't ship sparkle pills, rocket icons, 3-column generic feature-icon marketing grids, or fake urgency copy (\"Only 1 room left!\").",
+      "Don't introduce corner radii outside the 3-step scale (6px, 12px, 9999px) or arbitrary spacing and shadow values outside src/styles/tokens.css.",
+      "Don't hide the SearchBar behind marketing banners or allow horizontal overflow (scrollWidth > innerWidth) at 360px mobile viewports.",
+      "Don't use !important in component stylesheets or rely on 100vw widths inside native <dialog> sheets where scrollbars cause horizontal clipping."
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-14T08:05:59.208Z",
+        "reason": "Brand UI and tabular-nums price font paired with Outfit Heavy"
+      }
+    ]
+  }
+}

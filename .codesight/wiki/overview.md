@@ -1,0 +1,25 @@
+# oncrumbs — Overview
+
+> **Navigation aid.** This article shows WHERE things live (routes, models, files). Read actual source files before implementing new features or making changes.
+
+**oncrumbs** is a typescript project built with next-app.
+
+## Scale
+
+17 UI components · 2 library files
+
+**UI:** 17 components (react) — see [ui.md](./ui.md)
+
+## High-Impact Files
+
+Changes to these files have the widest blast radius across the codebase:
+
+- `src\components\search\weekends.ts` — imported by **4** files
+- `src\components\search\SearchBar.tsx` — imported by **3** files
+- `src\components\deals\DealCard.tsx` — imported by **2** files
+- `src\components\deals\DealsGrid.tsx` — imported by **2** files
+- `src\components\layout\BrandLockup.tsx` — imported by **2** files
+- `src\components\search\DestinationInput.tsx` — imported by **2** files
+
+---
+_Back to [index.md](./index.md) · Generated 2026-12-14_
