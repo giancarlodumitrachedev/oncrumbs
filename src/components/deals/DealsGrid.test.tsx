@@ -302,9 +302,43 @@ describe("DealsGrid", () => {
     ).toBeDisabled();
   });
 
+  it("renders Rocco ErrorState on fetch errors, hides TrapAlertBanner, and wires retry and reset callbacks", () => {
+    const onRetry = vi.fn();
+    const onResetFilters = vi.fn();
+    const { container } = render(
+      <DealsGrid
+        deals={MILAN_DEALS}
+        originIata="MIL"
+        cachedAt={MOCK_CACHED_AT}
+        trapAlert={MOCK_TRAP_ALERTS[0]}
+        error={new Error("upstream 502")}
+        onRetry={onRetry}
+        onResetFilters={onResetFilters}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveAttribute("data-state", "error");
+    expect(
+      screen.getByText("Rocco dropped the price board."),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector('[data-rocco-pose="shocked"]'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("complementary", { name: "Rocco's Trap Alert" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(onResetFilters).toHaveBeenCalledTimes(1);
+  });
+
   it("tailors Rocco empty-state hints to active filters and shows Quality floor off under Extreme Budget", () => {
     const onReset = vi.fn();
-    const { rerender } = render(
+    const { container, rerender } = render(
       <DealsGrid
         deals={[]}
         originIata="MIL"
@@ -320,6 +354,9 @@ describe("DealsGrid", () => {
       />,
     );
 
+    expect(
+      container.querySelector('[data-rocco-pose="hustling"]'),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Even Rocco can't stretch crumbs this far."),
     ).toBeInTheDocument();

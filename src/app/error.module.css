@@ -1,0 +1,14 @@
+@layer layout {
+  .main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--space-8);
+  }
+
+  @media (width >= 768px) {
+    .main {
+      padding-block: var(--space-12);
+    }
+  }
+}

@@ -11,7 +11,8 @@ import {
 } from "react";
 import { isHighRatingActive } from "@/components/filters/deal-filters";
 import { findAirportHubByIata } from "@/components/search/origin-search";
-import { Badge, Button } from "@/components/ui";
+import { EmptyState, ErrorState } from "@/components/states";
+import { Badge } from "@/components/ui";
 import {
   QUALITY_FLOOR_MAX_DISTANCE_KM,
   type GuestCount,
@@ -64,6 +65,10 @@ export interface DealsGridProps {
   isUpdating?: boolean;
   /** Renders exact-geometry DealCardSkeleton cards while refreshing or loading */
   isLoading?: boolean;
+  /** Error state rendered via Rocco ErrorState when deals fail to load */
+  error?: string | Error | null;
+  /** Retry handler wired to ErrorState's Try again CTA (falls back to onRefresh) */
+  onRetry?: () => void;
   /** Number of skeleton cards to show while loading (default 6) */
   skeletonCount?: number;
   /** Optional refresh callback (accessible single-tap equivalent to pull-to-refresh) */
@@ -157,6 +162,8 @@ export function DealsGrid({
   getDealHref,
   isUpdating = false,
   isLoading = false,
+  error = null,
+  onRetry,
   skeletonCount = 6,
   onRefresh,
   activeFilterCount = 0,
@@ -174,6 +181,10 @@ export function DealsGrid({
 
   const activeSort = controlledSort ?? uncontrolledSort;
   const isBusy = isUpdating || isLoading;
+  const hasError = Boolean(error);
+  const errorDescription =
+    typeof error === "string" && error.trim().length > 0 ? error : undefined;
+  const retryHandler = onRetry ?? onRefresh;
 
   const sortedDeals = useMemo(
     () => sortDeals(deals, activeSort, guests),
@@ -334,10 +345,12 @@ export function DealsGrid({
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {isLoading
           ? "Loading weekend deals..."
-          : `${countLabel}${filterSummary}, sorted by ${activeSortLabel}.`}
+          : hasError
+            ? ""
+            : `${countLabel}${filterSummary}, sorted by ${activeSortLabel}.`}
       </p>
 
-      {trapAlert && sortedDeals.length > 0 ? (
+      {!hasError && trapAlert && sortedDeals.length > 0 ? (
         <TrapAlertBanner alert={trapAlert} guests={guests} />
       ) : null}
 
@@ -347,6 +360,12 @@ export function DealsGrid({
             <DealCardSkeleton key={index} />
           ))}
         </div>
+      ) : hasError ? (
+        <ErrorState
+          description={errorDescription}
+          onRetry={retryHandler}
+          onResetFilters={onResetFilters}
+        />
       ) : sortedDeals.length > 0 ? (
         <div className={styles.grid}>
           {sortedDeals.map((deal, index) => (
@@ -362,25 +381,21 @@ export function DealsGrid({
           ))}
         </div>
       ) : (
-        <div className={styles.emptyPanel} role="status">
-          <p className={styles.emptyTitle}>
-            {onResetFilters
+        <EmptyState
+          pose={onResetFilters ? "hustling" : "pointing"}
+          title={
+            onResetFilters
               ? "Even Rocco can't stretch crumbs this far."
-              : "No weekend deals match this route yet."}
-          </p>
-          <p className={styles.emptyHint}>
-            {onResetFilters
+              : "No weekend deals match this route yet."
+          }
+          description={
+            onResetFilters
               ? buildFilteredEmptyHint(activeFilters)
-              : "Try Milan, London, or Rome, or switch destination to Anywhere."}
-          </p>
-          {onResetFilters ? (
-            <div className={styles.emptyActions}>
-              <Button variant="primary-plum" size="sm" onClick={onResetFilters}>
-                Reset filters
-              </Button>
-            </div>
-          ) : null}
-        </div>
+              : "Try Milan, London, or Rome, or switch destination to Anywhere."
+          }
+          onAction={onResetFilters}
+          actionLabel="Reset filters"
+        />
       )}
     </section>
   );

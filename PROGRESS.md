@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 14 / 55
-- **Next Phase:** Phase 15
-- **Active Chat Block:** Chat 3 (Phases 11–15)
-- **Repo Map Status:** Fresh `.codesight/CODESIGHT.md` active for Chat 3.
+- **Current Phase Completed:** 15 / 55
+- **Next Phase:** Phase 16
+- **Active Chat Block:** Chat 3 complete (Phases 11–15) — start fresh Chat 4 at Phase 16 after refreshing `npx codesight --wiki`
+- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` before starting Chat 4.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 15: Exact-Geometry Loading Skeletons & Rocco Empty/Error States
+- **Files touched:** Created `src/components/states/` (`EmptyState.tsx`, `ErrorState.tsx`, `StatePanel.module.css`, tests, `index.ts`), `src/app/error.tsx` (+ CSS/test), and `src/components/deals/DealCardSkeleton.test.tsx`; updated `src/components/deals/DealsGrid.tsx` (+ CSS/test) while preserving existing Phase 13 `DealCardSkeleton` untouched.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (32 files / 125 tests passed), `npm run build` (0 — `/` statically prerendered), `impeccable detect src/` (0 anti-patterns across 115 files), and live URL `impeccable detect` on `/?from=PAR` at `360x800` & `1440x900` (0 findings).
+- **Browser check (`360px` & `1440px` + `200%` zoom):** Verified via headless Edge CDP + screenshots (`scrollWidth 360 <= 360` at 360px, `1425 <= 1440` at 1440px; `DealCardSkeleton` matches `DealCard` within `1.5px` (`428.8` vs `427.3px` mobile, `453.8` vs `452.3px` desktop); `EmptyState` renders `64x64` square `RoccoPose` (`hustling`/`pointing`), `Outfit` headline, `tabular-nums` copy, `44px` `Reset filters` restoring 6 deals (`/?adults=1`); `200%` zoom `panelScrollW 326 === panelClientW 326`; `0` console/network errors).
+- **Decisions/gotchas:** Verified Next.js 16 `error.tsx` `ErrorInfo` signature via Context7 (`error: unknown`, `retry`, `reset`), safely narrowing optional `digest` without leaking raw error stacks; kept `headingAs="p"` inside `DealsGrid` to preserve `h1 -> h2 -> h3` deal-card outline while using `headingAs="h1"` on standalone `src/app/error.tsx`; paired `ErrorState` with non-color `Badge variant="trap"` + `role="alert"` and `EmptyState` with `role="status"`.
+- **Next:** Commit Phase 15, run `npx codesight --wiki`, and start fresh Chat 4 at Phase 16 (Split-Booking Drawer Shell).
 
 ### Phase 14: "Rocco's Trap Alert" Inline Callout Component
 - **Files touched:** Created `src/lib/rocco-poses.ts`, `src/components/ui/RoccoPose.tsx` (+ CSS/test), `src/components/deals/trap-alert.ts`, `src/components/deals/TrapAlertBanner.tsx` (+ CSS/test); updated `src/components/ui/index.ts`, `src/components/deals/index.ts`, `src/components/deals/DealsGrid.tsx` (+ test), `src/components/deals/UrlSyncedDealsSection.tsx` (+ test), and `src/app/page.tsx` (+ test).
