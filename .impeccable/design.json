@@ -109,6 +109,21 @@
           "rgb(45 27 61 / 4%)"
         ]
       },
+      "plum-border-control": {
+        "role": "neutral",
+        "displayName": "Plum Border Control",
+        "canonical": "rgb(45 27 61 / 56%)",
+        "tonalRamp": [
+          "rgb(45 27 61 / 92%)",
+          "rgb(45 27 61 / 78%)",
+          "rgb(45 27 61 / 66%)",
+          "rgb(45 27 61 / 56%)",
+          "rgb(45 27 61 / 38%)",
+          "rgb(45 27 61 / 24%)",
+          "rgb(45 27 61 / 14%)",
+          "rgb(45 27 61 / 6%)"
+        ]
+      },
       "plum-surface-hover": {
         "role": "neutral",
         "displayName": "Plum Surface Hover",
@@ -247,12 +262,12 @@
       "css": ".ds-badge-row { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid transparent; border-radius: var(--radius-pill, 9999px); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-badge-rocco { background: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); } .ds-badge-rocco svg { color: var(--accent-lime, #b8f527); } .ds-badge-trap { background: var(--surface-canvas, #ffffff); border-color: var(--ink-primary, #2d1b3d); color: var(--ink-primary, #2d1b3d); } .ds-badge-neutral { background: var(--surface-subtle, #f3f1ee); border-color: var(--border-hairline, rgb(45 27 61 / 10%)); color: var(--ink-secondary, #564d5e); }"
     },
     {
-      "name": "Sort Pill Group",
+      "name": "Sort Segmented Tray",
       "kind": "chip",
-      "refersTo": "sort-pill",
-      "description": "44px instant-sort pill buttons above the DealsGrid with pressed state flipping to Deep Pigeon Plum.",
-      "html": "<div class=\"ds-sort-row\" role=\"group\" aria-label=\"Sort deals\"><button type=\"button\" class=\"ds-sort-pill\" aria-pressed=\"true\">Best Value</button><button type=\"button\" class=\"ds-sort-pill\" aria-pressed=\"false\">Cheapest</button><button type=\"button\" class=\"ds-sort-pill\" aria-pressed=\"false\">Top Rated</button></div>",
-      "css": ".ds-sort-row { display: inline-flex; flex-wrap: wrap; gap: 8px; } .ds-sort-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong, rgb(45 27 61 / 20%)); border-radius: var(--radius-pill, 9999px); background: var(--surface-canvas, #ffffff); color: var(--ink-primary, #2d1b3d); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-sort-pill[aria-pressed='true'] { background: var(--ink-primary, #2d1b3d); border-color: var(--ink-primary, #2d1b3d); color: var(--surface-canvas, #ffffff); } .ds-sort-pill:not([aria-pressed='true']):hover { background: var(--surface-subtle, #f3f1ee); border-color: var(--ink-primary, #2d1b3d); } .ds-sort-pill[aria-pressed='true']:hover { opacity: 0.92; } .ds-sort-pill:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-sort-pill:active { transform: scale(0.98); }"
+      "refersTo": "sort-segmented-tray",
+      "description": "44px inset Soft Warm Grey segmented radiogroup above desktop DealsGrid with elevated white active tab.",
+      "html": "<div class=\"ds-sort-tray\" role=\"radiogroup\" aria-label=\"Sort deals\"><button type=\"button\" role=\"radio\" class=\"ds-sort-tab\" aria-checked=\"true\">Rocco's Value</button><button type=\"button\" role=\"radio\" class=\"ds-sort-tab\" aria-checked=\"false\">Cheapest Total</button><button type=\"button\" role=\"radio\" class=\"ds-sort-tab\" aria-checked=\"false\">Best Hotel Rating</button></div>",
+      "css": ".ds-sort-tray { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--border-hairline, rgb(45 27 61 / 10%)); border-radius: var(--radius-md, 12px); background: var(--surface-subtle, #f3f1ee); } .ds-sort-tab { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--ink-secondary, #564d5e); font-family: var(--font-body, 'Inter', system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1); } .ds-sort-tab[aria-checked='true'] { background: var(--surface-canvas, #ffffff); border-color: var(--border-control, rgb(45 27 61 / 56%)); color: var(--ink-primary, #2d1b3d); box-shadow: var(--shadow-card, 0 1px 3px rgb(45 27 61 / 8%)); } .ds-sort-tab:not([aria-checked='true']):hover { color: var(--ink-primary, #2d1b3d); background: var(--surface-hover, rgb(45 27 61 / 5%)); } .ds-sort-tab:focus-visible { outline: 2px solid var(--ink-primary, #2d1b3d); outline-offset: 2px; } .ds-sort-tab:active { transform: scale(0.98); }"
     },
     {
       "name": "Search Input Field",

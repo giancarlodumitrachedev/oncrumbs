@@ -120,8 +120,61 @@ describe("UrlSyncedSearch", () => {
     expect(editBtn).toBeInTheDocument();
 
     fireEvent.click(editBtn);
-    expect(document.activeElement).toBe(
-      screen.getByRole("combobox", { name: "From" }),
+    const fromCombobox = screen.getByRole("combobox", { name: "From" });
+    expect(document.activeElement).toBe(fromCombobox);
+    expect(fromCombobox).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("normalizes out-of-range weekend URLs consistently across SearchBar and StickySearchSummary", () => {
+    currentQuery = "from=LON&to=london&weekend=2025-01-10_fri-sun&guests=2";
+
+    render(<UrlSyncedSearch referenceDate={REF_DATE} />);
+
+    // Self-route normalized to Anywhere, expired weekend normalized to 18 to 20 Dec
+    expect(screen.getByRole("combobox", { name: "Where" })).toHaveValue(
+      "Anywhere",
     );
+    expect(screen.getByRole("button", { name: /Dates/i })).toHaveTextContent(
+      "18 to 20 Dec",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /outside the next 6 bookable weekends.*18 to 20 Dec/i,
+    );
+
+    act(() => {
+      observerCallback?.(
+        [
+          {
+            isIntersecting: false,
+            boundingClientRect: { bottom: 40 } as DOMRectReadOnly,
+          } as IntersectionObserverEntry,
+        ],
+        {} as IntersectionObserver,
+      );
+    });
+
+    expect(
+      screen.getByRole("button", {
+        name: "Edit search: London to Anywhere, 18 to 20 Dec, 2 sharing",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("scrolls to #deals and announces results on Search submit", () => {
+    const scrollIntoViewMock = vi.fn();
+    const dealsEl = document.createElement("section");
+    dealsEl.id = "deals";
+    dealsEl.scrollIntoView = scrollIntoViewMock;
+    document.body.appendChild(dealsEl);
+
+    render(<UrlSyncedSearch referenceDate={REF_DATE} />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByText(/Showing weekend deals from Milan to Anywhere/i),
+    ).toBeInTheDocument();
+
+    dealsEl.remove();
   });
 });

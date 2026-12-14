@@ -1,12 +1,16 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
+  type RefObject,
 } from "react";
 import { MOCK_AIRPORT_HUBS } from "@/data/mock-deals";
 import type { AirportHub } from "@/types/deal";
@@ -19,6 +23,10 @@ import {
 } from "./origin-search";
 import styles from "./OriginInput.module.css";
 
+export interface OriginInputHandle {
+  resolveForSubmit: () => { ok: boolean; iata: string };
+}
+
 export interface OriginInputProps {
   value?: string;
   defaultValue?: string;
@@ -29,6 +37,7 @@ export interface OriginInputProps {
   label?: string;
   placeholder?: string;
   id?: string;
+  actionRef?: RefObject<OriginInputHandle | null>;
 }
 
 function OriginIcon() {
@@ -83,6 +92,7 @@ export function OriginInput({
   label = "From",
   placeholder = "City or airport",
   id,
+  actionRef,
 }: OriginInputProps) {
   const generatedId = useId();
   const inputId = id ?? `${generatedId}-origin-input`;
@@ -121,14 +131,35 @@ export function OriginInput({
       ? `${listboxId}-option-${matches[boundedActiveIndex].iata}`
       : undefined;
 
+  const selectHub = useCallback(
+    (hub: AirportHub) => {
+      if (value === undefined) {
+        setInternalIata(hub.iata);
+      }
+      onChange?.(hub.iata, hub);
+      setIsOpen(false);
+      setIsEditing(false);
+      setDraftQuery("");
+    },
+    [value, onChange],
+  );
+
   useEffect(() => {
     if (!isOpen) return;
 
     function handlePointerDown(event: PointerEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+      const target = event.target as Node | null;
+      if (containerRef.current && target && !containerRef.current.contains(target)) {
+        const isSubmitTarget =
+          target instanceof Element &&
+          Boolean(target.closest('button[type="submit"]'));
+        if (isSubmitTarget && isEditing && draftQuery.trim().length > 0) {
+          return;
+        }
+        if (isEditing && draftQuery.trim().length > 0 && matches.length === 1) {
+          selectHub(matches[0]);
+          return;
+        }
         setIsOpen(false);
         setIsEditing(false);
         setDraftQuery("");
@@ -137,7 +168,30 @@ export function OriginInput({
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [isOpen]);
+  }, [isOpen, isEditing, draftQuery, matches, selectHub]);
+
+  useImperativeHandle(actionRef, () => ({
+    resolveForSubmit() {
+      if (!isEditing || !draftQuery.trim()) {
+        setIsOpen(false);
+        setIsEditing(false);
+        setDraftQuery("");
+        return { ok: true, iata: selectedHub.iata };
+      }
+
+      if (matches.length > 0) {
+        const chosen =
+          matches[boundedActiveIndex >= 0 ? boundedActiveIndex : 0] ??
+          matches[0];
+        selectHub(chosen);
+        return { ok: true, iata: chosen.iata };
+      }
+
+      setIsOpen(true);
+      inputRef.current?.focus();
+      return { ok: false, iata: selectedHub.iata };
+    },
+  }));
 
   useEffect(() => {
     if (!isOpen || boundedActiveIndex < 0) return;
@@ -155,16 +209,6 @@ export function OriginInput({
   }
 
   function closeAndRestore() {
-    setIsOpen(false);
-    setIsEditing(false);
-    setDraftQuery("");
-  }
-
-  function selectHub(hub: AirportHub) {
-    if (value === undefined) {
-      setInternalIata(hub.iata);
-    }
-    onChange?.(hub.iata, hub);
     setIsOpen(false);
     setIsEditing(false);
     setDraftQuery("");
@@ -239,11 +283,51 @@ export function OriginInput({
     }
   }
 
+  function clearInputSelection() {
+    const input = inputRef.current;
+    if (!input) return;
+    try {
+      const end = input.value.length;
+      input.setSelectionRange(end, end);
+    } catch {
+      // Ignore selection range errors on unsupported inputs
+    }
+  }
+
+  function handleContainerBlur(event: FocusEvent<HTMLDivElement>) {
+    const nextFocused = event.relatedTarget as Node | null;
+    if (
+      containerRef.current &&
+      nextFocused &&
+      containerRef.current.contains(nextFocused)
+    ) {
+      return;
+    }
+
+    clearInputSelection();
+
+    const isSubmitTarget =
+      nextFocused instanceof Element &&
+      Boolean(nextFocused.closest('button[type="submit"]'));
+    if (isSubmitTarget && isEditing && draftQuery.trim().length > 0) {
+      return;
+    }
+
+    if (isOpen || isEditing) {
+      if (isEditing && draftQuery.trim().length > 0 && matches.length === 1) {
+        selectHub(matches[0]);
+      } else {
+        closeAndRestore();
+      }
+    }
+  }
+
   return (
     <div
       ref={containerRef}
       data-disabled={disabled ? "true" : undefined}
       className={styles.root}
+      onBlur={handleContainerBlur}
     >
       <div className={styles.field}>
         <label htmlFor={inputId} className={styles.label}>
@@ -266,6 +350,10 @@ export function OriginInput({
           placeholder={placeholder}
           value={displayValue}
           onFocus={(event) => {
+            if (event.currentTarget.dataset.suppressOpen === "true") {
+              delete event.currentTarget.dataset.suppressOpen;
+              return;
+            }
             openDropdown();
             event.currentTarget.select();
           }}

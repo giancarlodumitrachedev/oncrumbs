@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
 } from "react";
 import { WEEKEND_WINDOWS, type WeekendWindow } from "@/types/deal";
@@ -91,6 +92,9 @@ export function WeekendPicker({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const windowTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const shouldFocusDialogRef = useRef(false);
 
   const initialWindow =
     controlledWindow ??
@@ -103,6 +107,9 @@ export function WeekendPicker({
     WeekendId | undefined
   >(defaultValue);
   const [isOpen, setIsOpen] = useState(false);
+  const [activeOptionIndex, setActiveOptionIndex] = useState<number | null>(
+    null,
+  );
 
   const activeWindow: WeekendWindow =
     controlledWindow ??
@@ -122,9 +129,19 @@ export function WeekendPicker({
   }, [options, rawWeekendId]);
 
   const selectedOption = options[selectedIndex] ?? options[0];
+  const effectiveOptionIndex =
+    activeOptionIndex !== null && activeOptionIndex < options.length
+      ? activeOptionIndex
+      : selectedIndex;
 
   useEffect(() => {
     if (!isOpen) return;
+
+    if (shouldFocusDialogRef.current) {
+      shouldFocusDialogRef.current = false;
+      const activeWinIdx = WEEKEND_WINDOWS.indexOf(activeWindow);
+      windowTabRefs.current[activeWinIdx >= 0 ? activeWinIdx : 0]?.focus();
+    }
 
     function handlePointerDown(event: PointerEvent) {
       if (
@@ -132,12 +149,28 @@ export function WeekendPicker({
         !containerRef.current.contains(event.target as Node)
       ) {
         setIsOpen(false);
+        setActiveOptionIndex(null);
       }
     }
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [isOpen]);
+  }, [isOpen, activeWindow]);
+
+  function openPopover() {
+    if (disabled) return;
+    shouldFocusDialogRef.current = true;
+    setActiveOptionIndex(null);
+    setIsOpen(true);
+  }
+
+  function closePopover(restoreTriggerFocus = false) {
+    setIsOpen(false);
+    setActiveOptionIndex(null);
+    if (restoreTriggerFocus) {
+      triggerRef.current?.focus();
+    }
+  }
 
   function handleWindowChange(nextWindow: WeekendWindow) {
     if (disabled) return;
@@ -149,6 +182,7 @@ export function WeekendPicker({
     if (value === undefined) {
       setInternalWeekendId(matched.id);
     }
+    setActiveOptionIndex(null);
     onChange?.(matched);
   }
 
@@ -161,15 +195,107 @@ export function WeekendPicker({
       setInternalWindow(option.window);
     }
     onChange?.(option);
-    setIsOpen(false);
-    triggerRef.current?.focus();
+    closePopover(true);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape" && isOpen) {
       event.preventDefault();
-      setIsOpen(false);
-      triggerRef.current?.focus();
+      closePopover(true);
+    }
+  }
+
+  function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (disabled) return;
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !isOpen) {
+      event.preventDefault();
+      openPopover();
+    }
+  }
+
+  function handleContainerBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!isOpen) return;
+    const nextFocused = event.relatedTarget as Node | null;
+    if (
+      containerRef.current &&
+      nextFocused &&
+      containerRef.current.contains(nextFocused)
+    ) {
+      return;
+    }
+    closePopover(false);
+  }
+
+  function handleWindowTabKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) {
+    if (disabled) return;
+    const total = WEEKEND_WINDOWS.length;
+    let nextIndex: number | null = null;
+
+    switch (event.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+        nextIndex = (currentIndex + 1) % total;
+        break;
+      case "ArrowLeft":
+      case "ArrowUp":
+        nextIndex = (currentIndex - 1 + total) % total;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = total - 1;
+        break;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      handleWindowChange(WEEKEND_WINDOWS[nextIndex]);
+      windowTabRefs.current[nextIndex]?.focus();
+    }
+  }
+
+  function handleOptionKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) {
+    if (disabled || options.length === 0) return;
+    const total = options.length;
+    let nextIndex: number | null = null;
+
+    switch (event.key) {
+      case "ArrowRight":
+        nextIndex = (currentIndex + 1) % total;
+        break;
+      case "ArrowLeft":
+        nextIndex = (currentIndex - 1 + total) % total;
+        break;
+      case "ArrowDown":
+        nextIndex = (currentIndex + 2) % total;
+        break;
+      case "ArrowUp":
+        nextIndex = (currentIndex - 2 + total) % total;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = total - 1;
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        handleSelectWeekend(options[currentIndex]);
+        return;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      setActiveOptionIndex(nextIndex);
+      optionRefs.current[nextIndex]?.focus();
     }
   }
 
@@ -179,6 +305,7 @@ export function WeekendPicker({
       data-disabled={disabled ? "true" : undefined}
       className={styles.root}
       onKeyDown={handleKeyDown}
+      onBlur={handleContainerBlur}
     >
       <button
         ref={triggerRef}
@@ -188,7 +315,8 @@ export function WeekendPicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={popoverId}
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => (isOpen ? closePopover(false) : openPopover())}
+        onKeyDown={handleTriggerKeyDown}
         className={styles.trigger}
       >
         <span className={styles.label}>
@@ -216,15 +344,20 @@ export function WeekendPicker({
             aria-label="Weekend window"
             className={styles.windowGroup}
           >
-            {WEEKEND_WINDOWS.map((win) => {
+            {WEEKEND_WINDOWS.map((win, index) => {
               const isChecked = win === activeWindow;
               return (
                 <button
                   key={win}
+                  ref={(node) => {
+                    windowTabRefs.current[index] = node;
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={isChecked}
+                  tabIndex={isChecked ? 0 : -1}
                   onClick={() => handleWindowChange(win)}
+                  onKeyDown={(event) => handleWindowTabKeyDown(event, index)}
                   className={
                     isChecked ? styles.windowTabActive : styles.windowTab
                   }
@@ -240,15 +373,20 @@ export function WeekendPicker({
             aria-label="Next 6 bookable weekends"
             className={styles.weekendGrid}
           >
-            {options.map((option) => {
+            {options.map((option, index) => {
               const isSelected = option.id === selectedOption.id;
               return (
                 <button
                   key={option.id}
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
+                  }}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
+                  tabIndex={index === effectiveOptionIndex ? 0 : -1}
                   onClick={() => handleSelectWeekend(option)}
+                  onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   className={
                     isSelected
                       ? styles.weekendOptionSelected

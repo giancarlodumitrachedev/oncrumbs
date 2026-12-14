@@ -1,4 +1,5 @@
 export { DealCard, type DealCardProps } from "./DealCard";
+export { DealCardSkeleton } from "./DealCardSkeleton";
 export { DealsGrid, type DealsGridProps } from "./DealsGrid";
 export {
   UrlSyncedDealsSection,

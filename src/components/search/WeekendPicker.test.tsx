@@ -94,4 +94,54 @@ describe("WeekendPicker and 6-weekend generator", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(document.activeElement).toBe(trigger);
   });
+
+  it("moves focus into the popover on open, supports keyboard navigation across windows and weekends, and closes on blur", () => {
+    const onChange = vi.fn();
+    render(
+      <div>
+        <WeekendPicker referenceDate={REF_DATE} onChange={onChange} />
+        <button type="button">Outside target</button>
+      </div>,
+    );
+
+    const trigger = screen.getByRole("button", { name: /Dates/i });
+    fireEvent.click(trigger);
+
+    const friSunTab = screen.getByRole("radio", { name: "Fri to Sun" });
+    const satMonTab = screen.getByRole("radio", { name: "Sat to Mon" });
+    expect(document.activeElement).toBe(friSunTab);
+    expect(friSunTab).toHaveAttribute("tabindex", "0");
+    expect(satMonTab).toHaveAttribute("tabindex", "-1");
+
+    // ArrowRight moves window radiogroup from Fri to Sun -> Sat to Mon
+    fireEvent.keyDown(friSunTab, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(satMonTab);
+    expect(satMonTab).toHaveAttribute("aria-checked", "true");
+
+    // ArrowDown inside 2-column listbox moves index 0 -> index 2, Enter selects it
+    const weekendOptions = screen.getAllByRole("option");
+    expect(weekendOptions[0]).toHaveAttribute("tabindex", "0");
+    expect(weekendOptions[1]).toHaveAttribute("tabindex", "-1");
+    weekendOptions[0].focus();
+    fireEvent.keyDown(weekendOptions[0], { key: "ArrowDown" });
+    expect(document.activeElement).toBe(weekendOptions[2]);
+    fireEvent.keyDown(weekendOptions[2], { key: "Enter" });
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: "2027-01-02_sat-mon",
+        window: "sat-mon",
+      }),
+    );
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    // Reopen and blur to outside control -> closes popover
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const outsideBtn = screen.getByRole("button", { name: "Outside target" });
+    fireEvent.blur(screen.getByRole("radio", { name: "Sat to Mon" }), {
+      relatedTarget: outsideBtn,
+    });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
 });

@@ -10,11 +10,12 @@
     width: 100%;
     height: 100%;
     min-height: var(--space-16);
-    padding: var(--space-2) var(--space-3) var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-1);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: stretch;
+    gap: var(--space-1);
     text-align: left;
     background-color: var(--surface-subtle);
     border: 1px solid transparent;
@@ -49,9 +50,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2);
+    gap: var(--space-1);
     min-height: var(--touch-target-min);
-    margin-top: calc(var(--space-1) * -1);
     min-width: 0;
   }
 
@@ -61,7 +61,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-family: var(--font-body);
-    font-size: var(--text-base);
+    font-size: var(--text-sm);
     font-weight: 600;
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
@@ -81,8 +81,9 @@
   .popover {
     position: absolute;
     top: calc(100% + var(--space-2));
-    left: 0;
-    right: 0;
+    left: var(--popover-left, 0);
+    right: var(--popover-right, 0);
+    width: var(--popover-width, auto);
     z-index: var(--z-dropdown);
     display: flex;
     flex-direction: column;
@@ -213,8 +214,29 @@
     }
   }
 
+  @media (width < 640px) {
+    .popover {
+      top: calc(100% + var(--space-1));
+    }
+  }
+
+  @media (width >= 480px) {
+    .trigger {
+      padding-inline: var(--space-3);
+    }
+
+    .valueRow {
+      gap: var(--space-2);
+    }
+
+    .valueText {
+      font-size: var(--text-base);
+    }
+  }
+
   @media (width >= 960px) {
     .popover {
+      left: 0;
       right: auto;
       width: 328px;
     }

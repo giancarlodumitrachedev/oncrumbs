@@ -1,11 +1,29 @@
 "use client";
 
-import { type ReactNode, useId, useMemo, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { isHighRatingActive } from "@/components/filters/deal-filters";
 import { findAirportHubByIata } from "@/components/search/origin-search";
-import { Badge } from "@/components/ui";
-import type { GuestCount, WeekendDeal } from "@/types/deal";
-import { DEFAULT_SORT, type DealSortOption } from "@/types/search";
+import { Badge, Button } from "@/components/ui";
+import {
+  QUALITY_FLOOR_MAX_DISTANCE_KM,
+  type GuestCount,
+  type WeekendDeal,
+} from "@/types/deal";
+import {
+  DEFAULT_SORT,
+  type DealSortOption,
+  type SearchFilters,
+} from "@/types/search";
 import { DealCard } from "./DealCard";
+import { DealCardSkeleton } from "./DealCardSkeleton";
 import {
   DEAL_SORT_ITEMS,
   DEAL_SORT_LABELS,
@@ -14,6 +32,10 @@ import {
   MOCK_FRESHNESS_REFERENCE_ISO,
   sortDeals,
 } from "./deal-sort";
+import {
+  DealsToolbarSortProvider,
+  MobileSortSelect,
+} from "./deals-toolbar-context";
 import styles from "./DealsGrid.module.css";
 
 export interface DealsGridProps {
@@ -38,8 +60,20 @@ export interface DealsGridProps {
   getDealHref?: (deal: WeekendDeal) => string;
   /** Marks sort controls busy during live updates */
   isUpdating?: boolean;
+  /** Renders exact-geometry DealCardSkeleton cards while refreshing or loading */
+  isLoading?: boolean;
+  /** Number of skeleton cards to show while loading (default 6) */
+  skeletonCount?: number;
+  /** Optional refresh callback (accessible single-tap equivalent to pull-to-refresh) */
+  onRefresh?: () => void;
+  /** Active custom filter count for polite screen-reader announcements */
+  activeFilterCount?: number;
+  /** Active filter state used for quality-floor ledger cue and tailored empty-state recovery */
+  activeFilters?: SearchFilters;
   /** Optional slot for Phase 13 filter bar below header */
   toolbarSlot?: ReactNode;
+  /** Optional reset callback shown when active filters produce zero matching deals */
+  onResetFilters?: () => void;
   id?: string;
 }
 
@@ -63,6 +97,49 @@ function FreshnessClockIcon() {
   );
 }
 
+function RefreshIcon({ spinning }: { spinning: boolean }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={spinning ? styles.refreshIconSpinning : styles.refreshIcon}
+    >
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </svg>
+  );
+}
+
+function buildFilteredEmptyHint(activeFilters?: SearchFilters): string {
+  if (!activeFilters) {
+    return "Reset filters to see all available weekend deals.";
+  }
+  if (activeFilters.maxBudget !== undefined) {
+    return `Reset filters or raise your €${activeFilters.maxBudget} cap.`;
+  }
+  if (
+    activeFilters.maxDistanceKm !== undefined &&
+    (activeFilters.extremeBudget ||
+      activeFilters.maxDistanceKm !== QUALITY_FLOOR_MAX_DISTANCE_KM)
+  ) {
+    return `Reset filters or widen your ${activeFilters.maxDistanceKm} km radius.`;
+  }
+  if (isHighRatingActive(activeFilters)) {
+    return "Reset filters or drop back to 7.5+ hotels.";
+  }
+  if (activeFilters.directOnly) {
+    return "Reset filters or allow 1-stop flights.";
+  }
+  return "Reset filters to see all available weekend deals.";
+}
+
 export function DealsGrid({
   deals,
   originIata,
@@ -75,15 +152,23 @@ export function DealsGrid({
   onSelectDeal,
   getDealHref,
   isUpdating = false,
+  isLoading = false,
+  skeletonCount = 6,
+  onRefresh,
+  activeFilterCount = 0,
+  activeFilters,
   toolbarSlot,
+  onResetFilters,
   id = "deals",
 }: DealsGridProps) {
   const headingId = useId();
   const sortLabelId = useId();
+  const radioRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [uncontrolledSort, setUncontrolledSort] =
     useState<DealSortOption>(defaultSort);
 
   const activeSort = controlledSort ?? uncontrolledSort;
+  const isBusy = isUpdating || isLoading;
 
   const sortedDeals = useMemo(
     () => sortDeals(deals, activeSort, guests),
@@ -99,74 +184,161 @@ export function DealsGrid({
   const countLabel = formatResultCount(sortedDeals.length);
   const freshnessLabel = formatFreshnessLabel(cachedAt, referenceNow);
   const activeSortLabel = DEAL_SORT_LABELS[activeSort];
+  const filterSummary =
+    activeFilterCount > 0
+      ? `, ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
+      : "";
+  const floorLabel = activeFilters?.extremeBudget
+    ? "Quality floor off"
+    : "7.5+ central hotels";
 
-  function handleSortSelect(nextSort: DealSortOption) {
-    if (controlledSort === undefined) {
-      setUncontrolledSort(nextSort);
+  const handleSortSelect = useCallback(
+    (nextSort: DealSortOption) => {
+      if (controlledSort === undefined) {
+        setUncontrolledSort(nextSort);
+      }
+      onSortChange?.(nextSort);
+    },
+    [controlledSort, onSortChange],
+  );
+
+  const toolbarSortValue = useMemo(
+    () => ({
+      activeSort,
+      onSortChange: handleSortSelect,
+      disabled: isBusy,
+    }),
+    [activeSort, handleSortSelect, isBusy],
+  );
+
+  function handleSortKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const count = DEAL_SORT_ITEMS.length;
+    let nextIndex: number | null = null;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % count;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + count) % count;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = count - 1;
     }
-    onSortChange?.(nextSort);
+
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextOption = DEAL_SORT_ITEMS[nextIndex];
+    if (!nextOption) return;
+    handleSortSelect(nextOption.value);
+    radioRefs.current[nextIndex]?.focus();
   }
 
   return (
     <section id={id} aria-labelledby={headingId} className={styles.section}>
-      <div className={styles.header}>
-        <div className={styles.summaryGroup}>
-          <h2 id={headingId} className={styles.heading}>
-            {headingText}
-          </h2>
-          <div className={styles.metaRow}>
-            <p className={styles.count}>{countLabel}</p>
-            <Badge
-              variant="neutral"
-              showIcon={false}
-              className={styles.freshnessBadge}
+      <div className={styles.controlsHeader}>
+        <div className={styles.header}>
+          <div className={styles.summaryGroup}>
+            <h2 id={headingId} className={styles.heading}>
+              {headingText}
+            </h2>
+            <div className={styles.metaRow}>
+              <p className={styles.count}>{countLabel}</p>
+              <Badge
+                variant="neutral"
+                showIcon={false}
+                className={styles.freshnessBadge}
+              >
+                <span className={styles.freshnessInner}>
+                  <FreshnessClockIcon />
+                  <time dateTime={cachedAt}>{freshnessLabel}</time>
+                </span>
+              </Badge>
+              {onRefresh ? (
+                <button
+                  type="button"
+                  onClick={onRefresh}
+                  disabled={isBusy}
+                  aria-busy={isLoading || undefined}
+                  aria-label="Refresh weekend deals"
+                  title="Refresh weekend deals"
+                  className={styles.refreshButton}
+                >
+                  <RefreshIcon spinning={isLoading} />
+                  <span className={styles.refreshLabel}>Refresh</span>
+                </button>
+              ) : null}
+              <span className={styles.floorNote}>{floorLabel}</span>
+            </div>
+          </div>
+
+          <div className={styles.sortDesktop}>
+            <span id={sortLabelId} className={styles.sortLabel}>
+              Sort by
+            </span>
+            <div
+              role="radiogroup"
+              aria-labelledby={sortLabelId}
+              className={styles.sortSegmented}
             >
-              <span className={styles.freshnessInner}>
-                <FreshnessClockIcon />
-                <time dateTime={cachedAt}>{freshnessLabel}</time>
-              </span>
-            </Badge>
+              {DEAL_SORT_ITEMS.map((option, index) => {
+                const isSelected = option.value === activeSort;
+                return (
+                  <button
+                    key={option.value}
+                    ref={(el) => {
+                      radioRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    aria-busy={isBusy || undefined}
+                    disabled={isBusy}
+                    onClick={() => handleSortSelect(option.value)}
+                    onKeyDown={(event) => handleSortKeyDown(event, index)}
+                    className={styles.sortTab}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <div className={styles.sortBar}>
-          <span id={sortLabelId} className={styles.sortLabel}>
-            Sort by
-          </span>
-          <div
-            role="group"
-            aria-labelledby={sortLabelId}
-            className={styles.sortList}
-          >
-            {DEAL_SORT_ITEMS.map((option) => {
-              const isSelected = option.value === activeSort;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-busy={isUpdating || undefined}
-                  disabled={isUpdating}
-                  onClick={() => handleSortSelect(option.value)}
-                  className={styles.sortButton}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+        {toolbarSlot ? (
+          <div className={styles.toolbarSlot}>
+            <DealsToolbarSortProvider value={toolbarSortValue}>
+              {toolbarSlot}
+            </DealsToolbarSortProvider>
           </div>
-        </div>
+        ) : (
+          <div className={styles.standaloneMobileSort}>
+            <MobileSortSelect
+              activeSort={activeSort}
+              onSortChange={handleSortSelect}
+              disabled={isBusy}
+            />
+          </div>
+        )}
       </div>
 
-      {toolbarSlot ? (
-        <div className={styles.toolbarSlot}>{toolbarSlot}</div>
-      ) : null}
-
       <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {countLabel}, sorted by {activeSortLabel}.
+        {isLoading
+          ? "Loading weekend deals..."
+          : `${countLabel}${filterSummary}, sorted by ${activeSortLabel}.`}
       </p>
 
-      {sortedDeals.length > 0 ? (
+      {isLoading ? (
+        <div className={styles.grid} aria-busy="true">
+          {Array.from({ length: skeletonCount }, (_, index) => (
+            <DealCardSkeleton key={index} />
+          ))}
+        </div>
+      ) : sortedDeals.length > 0 ? (
         <div className={styles.grid}>
           {sortedDeals.map((deal, index) => (
             <DealCard
@@ -183,11 +355,22 @@ export function DealsGrid({
       ) : (
         <div className={styles.emptyPanel} role="status">
           <p className={styles.emptyTitle}>
-            No weekend deals match this route yet.
+            {onResetFilters
+              ? "Even Rocco can't stretch crumbs this far."
+              : "No weekend deals match this route yet."}
           </p>
           <p className={styles.emptyHint}>
-            Try Milan, London, or Rome, or switch destination to Anywhere.
+            {onResetFilters
+              ? buildFilteredEmptyHint(activeFilters)
+              : "Try Milan, London, or Rome, or switch destination to Anywhere."}
           </p>
+          {onResetFilters ? (
+            <div className={styles.emptyActions}>
+              <Button variant="primary-plum" size="sm" onClick={onResetFilters}>
+                Reset filters
+              </Button>
+            </div>
+          ) : null}
         </div>
       )}
     </section>

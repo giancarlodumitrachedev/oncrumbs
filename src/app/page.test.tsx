@@ -4,7 +4,7 @@ import HomePage from "@/app/page";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => "/",
 }));
 
@@ -43,14 +43,32 @@ describe("HomePage", () => {
     expect(screen.getByText("6 weekend deals")).toBeInTheDocument();
     expect(screen.getByText("Updated 18m ago")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Rocco's Value" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(
-      screen.getByRole("button", { name: "Cheapest Total" }),
+      screen.getByRole("button", { name: "Refresh weekend deals" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Best Hotel Rating" }),
-    ).toBeInTheDocument();
+      screen.getByRole("radio", { name: "Rocco's Value" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("radio", { name: "Cheapest Total" }),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(
+      screen.getByRole("radio", { name: "Best Hotel Rating" }),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(
+      screen.getByRole("combobox", { name: "Sort weekend deals" }),
+    ).toHaveValue("value");
+    expect(
+      screen.getByRole("button", { name: "Direct flights" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.getByRole("button", { name: "Hotel 8.5+" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.queryByRole("button", { name: "Hotel 7.5+" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Extreme Budget" }),
+    ).not.toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
   });
 });

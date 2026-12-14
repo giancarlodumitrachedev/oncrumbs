@@ -112,4 +112,54 @@ describe("SearchBar", () => {
     expect(screen.getByTestId("custom-travelers")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
   });
+
+  it("commits typed origin text on Search submit, blocks invalid drafts, and prevents self-routes", () => {
+    const onSearch = vi.fn();
+    render(<SearchBar referenceDate={REF_DATE} onSearch={onSearch} />);
+
+    const originInput = screen.getByRole("combobox", { name: "From" });
+    const searchBtn = screen.getByRole("button", { name: "Search" });
+
+    // Type "London" without pressing Enter, then click Search
+    fireEvent.focus(originInput);
+    fireEvent.change(originInput, { target: { value: "London" } });
+    fireEvent.pointerDown(searchBtn);
+    fireEvent.blur(originInput, { relatedTarget: searchBtn });
+    fireEvent.click(searchBtn);
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: "LON", to: "ANYWHERE" }),
+    );
+    expect(originInput).toHaveValue("London (LON)");
+
+    // Select London as destination when starting from Milan, then switch From -> London: resets destination to Anywhere
+    cleanup();
+    onSearch.mockClear();
+    render(
+      <SearchBar
+        referenceDate={REF_DATE}
+        initialValues={{ from: "MIL", to: "london" }}
+        onSearch={onSearch}
+      />,
+    );
+
+    const origin2 = screen.getByRole("combobox", { name: "From" });
+    const dest2 = screen.getByRole("combobox", { name: "Where" });
+    expect(dest2).toHaveValue("London (LON)");
+
+    fireEvent.focus(origin2);
+    fireEvent.change(origin2, { target: { value: "London" } });
+    fireEvent.keyDown(origin2, { key: "Enter" });
+    expect(dest2).toHaveValue("Anywhere");
+
+    // Unmatched origin text blocks bogus submit
+    fireEvent.focus(origin2);
+    fireEvent.change(origin2, { target: { value: "Narnia" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("No matching European hub. Try a city or 3-letter code."),
+    ).toBeInTheDocument();
+  });
 });

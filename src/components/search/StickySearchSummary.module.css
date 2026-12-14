@@ -14,7 +14,8 @@
     visibility: hidden;
     transition:
       transform var(--duration-base) var(--ease-standard),
-      opacity var(--duration-base) var(--ease-standard);
+      opacity var(--duration-base) var(--ease-standard),
+      visibility 0s linear var(--duration-base);
   }
 
   .bar[data-visible="true"] {
@@ -22,6 +23,10 @@
     transform: translateY(0);
     pointer-events: auto;
     visibility: visible;
+    transition:
+      transform var(--duration-base) var(--ease-standard),
+      opacity var(--duration-base) var(--ease-standard),
+      visibility 0s linear 0s;
   }
 
   .inner {

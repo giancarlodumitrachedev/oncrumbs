@@ -11,5 +11,12 @@
         "reason": "Brand UI and tabular-nums price font paired with Outfit Heavy"
       }
     ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
   }
 }

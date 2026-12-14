@@ -1,7 +1,7 @@
 @layer components {
   .dialog {
-    width: 100%;
-    max-width: 100%;
+    width: min(100%, 100dvw);
+    max-width: min(100%, 100dvw);
     height: 100dvh;
     max-height: 100dvh;
     margin: 0;
@@ -20,11 +20,13 @@
   }
 
   .dialog::backdrop {
-    background-color: rgb(45 27 61 / 48%);
+    background-color: var(--backdrop-scrim);
   }
 
   .panel {
     width: 100%;
+    min-width: 0;
+    max-width: 100dvw;
     height: 100dvh;
     max-height: 100dvh;
     display: flex;
@@ -91,11 +93,13 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-4);
+    min-width: 0;
     min-height: 0;
   }
 
   .footer {
     flex-shrink: 0;
+    min-width: 0;
     padding: var(--space-4);
     border-top: 1px solid var(--border-hairline);
     background-color: var(--surface-canvas);
@@ -158,6 +162,12 @@
     .body,
     .footer {
       padding-inline: var(--space-6);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .closeButton {
+      border-color: ButtonText;
     }
   }
 

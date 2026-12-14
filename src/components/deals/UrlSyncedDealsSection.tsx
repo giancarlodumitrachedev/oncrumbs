@@ -2,12 +2,25 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import { MOCK_CACHED_AT, MOCK_DEALS } from "@/data/mock-deals";
-import type { WeekendDeal } from "@/types/deal";
 import {
+  applyDealFilters,
+  countActiveCustomFilters,
+  DEFAULT_DEAL_FILTERS,
+  FilterBar,
+} from "@/components/filters";
+import { useDealsRefresh } from "@/components/home/HomeRefreshProvider";
+import { findDestinationCity } from "@/components/search/destination-search";
+import { MOCK_CACHED_AT, MOCK_DEALS } from "@/data/mock-deals";
+import {
+  QUALITY_FLOOR_MAX_DISTANCE_KM,
+  type WeekendDeal,
+} from "@/types/deal";
+import {
+  ANYWHERE_DESTINATION,
   parseSearchParamsWithDefaults,
   serializeDealsSearchParams,
   type DealSortOption,
+  type SearchFilters,
 } from "@/types/search";
 import { DealsGrid } from "./DealsGrid";
 import {
@@ -31,6 +44,7 @@ export function UrlSyncedDealsSection({
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const refresh = useDealsRefresh();
   const queryString = searchParams.toString();
 
   const params = useMemo(
@@ -38,10 +52,38 @@ export function UrlSyncedDealsSection({
     [queryString],
   );
 
-  const filteredDeals = useMemo(
-    () => filterDealsByRoute(deals, params.from, params.to),
-    [deals, params.from, params.to],
+  const activeFilters: SearchFilters = useMemo(
+    () => ({
+      directOnly: params.directOnly,
+      minRating: params.minRating,
+      maxBudget: params.maxBudget,
+      maxDistanceKm: params.maxDistanceKm,
+      extremeBudget: params.extremeBudget,
+    }),
+    [
+      params.directOnly,
+      params.minRating,
+      params.maxBudget,
+      params.maxDistanceKm,
+      params.extremeBudget,
+    ],
   );
+
+  const routeDeals = useMemo(() => {
+    const destCity = findDestinationCity(params.to);
+    const effectiveTo =
+      destCity && destCity.iata.toUpperCase() === params.from.toUpperCase()
+        ? ANYWHERE_DESTINATION
+        : params.to;
+    return filterDealsByRoute(deals, params.from, effectiveTo);
+  }, [deals, params.from, params.to]);
+
+  const filteredDeals = useMemo(
+    () => applyDealFilters(routeDeals, activeFilters, params.guests),
+    [routeDeals, activeFilters, params.guests],
+  );
+
+  const activeCustomFilterCount = countActiveCustomFilters(activeFilters);
 
   const handleSortChange = useCallback(
     (nextSort: DealSortOption) => {
@@ -57,16 +99,62 @@ export function UrlSyncedDealsSection({
     [params, pathname, queryString, router],
   );
 
+  const handleFiltersChange = useCallback(
+    (nextFilters: SearchFilters) => {
+      const normalizedMaxDistanceKm =
+        !nextFilters.extremeBudget &&
+        nextFilters.maxDistanceKm === QUALITY_FLOOR_MAX_DISTANCE_KM
+          ? undefined
+          : nextFilters.maxDistanceKm;
+      const nextQuery = serializeDealsSearchParams({
+        ...params,
+        directOnly: nextFilters.directOnly,
+        minRating: nextFilters.minRating,
+        maxBudget: nextFilters.maxBudget,
+        maxDistanceKm: normalizedMaxDistanceKm,
+        extremeBudget: nextFilters.extremeBudget,
+      }).toString();
+      if (nextQuery === queryString) return;
+      const nextUrl = nextQuery ? `${pathname}?${nextQuery}` : pathname;
+      router.replace(nextUrl, { scroll: false });
+    },
+    [params, pathname, queryString, router],
+  );
+
+  const handleResetFilters = useCallback(() => {
+    handleFiltersChange(DEFAULT_DEAL_FILTERS);
+  }, [handleFiltersChange]);
+
+  const effectiveCachedAt = refresh?.refreshedAt ?? cachedAt;
+  const effectiveReferenceNow = refresh?.refreshedAt ?? referenceNow;
+  const isRefreshing = refresh?.isRefreshing ?? false;
+
   return (
     <DealsGrid
       deals={filteredDeals}
       originIata={params.from}
       guests={params.guests}
-      cachedAt={cachedAt}
-      referenceNow={referenceNow}
+      cachedAt={effectiveCachedAt}
+      referenceNow={effectiveReferenceNow}
       sort={params.sort}
       onSortChange={handleSortChange}
       onSelectDeal={onSelectDeal}
+      isLoading={isRefreshing}
+      onRefresh={refresh?.triggerRefresh}
+      activeFilterCount={activeCustomFilterCount}
+      activeFilters={activeFilters}
+      onResetFilters={
+        activeCustomFilterCount > 0 ? handleResetFilters : undefined
+      }
+      toolbarSlot={
+        <FilterBar
+          filters={activeFilters}
+          allRouteDeals={routeDeals}
+          guests={params.guests}
+          onChange={handleFiltersChange}
+          disabled={isRefreshing}
+        />
+      }
     />
   );
 }

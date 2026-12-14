@@ -1,0 +1,112 @@
+@layer components {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-width: 0;
+    background-color: var(--surface-canvas);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: clip;
+    border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+  }
+
+  .mediaBlock {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .header {
+    min-width: 0;
+    container-type: inline-size;
+    container-name: deal-card-skeleton;
+  }
+
+  .headerInner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4) var(--space-3) var(--space-2);
+  }
+
+  .titleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .math {
+    min-width: 0;
+    container-type: inline-size;
+    container-name: deal-card-skeleton;
+  }
+
+  .mathInner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .footer {
+    min-width: 0;
+    border-top: 1px solid var(--border-hairline);
+    container-type: inline-size;
+    container-name: deal-card-skeleton;
+  }
+
+  .footerInner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-3) var(--space-3) var(--space-4);
+  }
+
+  .priceBlock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ctaSkeleton {
+    width: 100%;
+  }
+
+  @container deal-card-skeleton (width >= 304px) {
+    .headerInner {
+      padding: var(--space-4) var(--space-4) var(--space-2);
+    }
+
+    .mathInner {
+      padding: 0 var(--space-4) var(--space-3);
+    }
+
+    .footerInner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4) var(--space-4);
+    }
+
+    .ctaSkeleton {
+      width: 104px;
+      flex-shrink: 0;
+    }
+  }
+}

@@ -93,6 +93,13 @@ export function TravelerToggle({
       ? calculatePerPersonHotelEur(roomTotalEur, activeGuests)
       : undefined;
 
+  const splitPreviewText =
+    perPersonHotel !== undefined
+      ? `€${perPersonHotel} hotel/person`
+      : activeGuests === 2
+        ? "Room ÷2"
+        : "Full room";
+
   return (
     <div
       data-disabled={disabled ? "true" : undefined}
@@ -103,11 +110,7 @@ export function TravelerToggle({
           <TravelersIcon />
           <span>{label}</span>
         </span>
-        {perPersonHotel !== undefined && (
-          <span className={styles.splitPreview}>
-            €{perPersonHotel} hotel/person
-          </span>
-        )}
+        <span className={styles.splitPreview}>{splitPreviewText}</span>
       </div>
 
       <div

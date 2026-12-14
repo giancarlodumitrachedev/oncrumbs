@@ -55,5 +55,12 @@ describe("TravelerToggle and dynamic hotel-split recalculation", () => {
     expect(onChange).toHaveBeenLastCalledWith(2);
     expect(sharingBtn).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("€104 hotel/person")).toBeInTheDocument();
+
+    // Default inline split hint when roomTotalEur is omitted
+    cleanup();
+    render(<TravelerToggle />);
+    expect(screen.getByText("Room ÷2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "1 Solo" }));
+    expect(screen.getByText("Full room")).toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ colors:
   muted-plum-slate: "#564d5e"
   plum-hairline: "rgb(45 27 61 / 10%)"
   plum-border-strong: "rgb(45 27 61 / 20%)"
+  plum-border-control: "rgb(45 27 61 / 56%)"
   plum-surface-hover: "rgb(45 27 61 / 5%)"
   plum-backdrop: "rgb(45 27 61 / 48%)"
 typography:
@@ -118,14 +119,33 @@ components:
     typography: "{typography.badge}"
     rounded: "{rounded.pill}"
     padding: "4px 12px"
-  sort-pill:
+  sort-segmented-tray:
+    backgroundColor: "{colors.soft-warm-grey}"
+    textColor: "{colors.muted-plum-slate}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.md}"
+    padding: "4px"
+  sort-segmented-active:
+    backgroundColor: "{colors.pure-white}"
+    textColor: "{colors.deep-pigeon-plum}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "44px"
+  filter-trigger:
+    backgroundColor: "{colors.soft-warm-grey}"
+    textColor: "{colors.deep-pigeon-plum}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "44px"
+  filter-chip:
     backgroundColor: "{colors.pure-white}"
     textColor: "{colors.deep-pigeon-plum}"
     typography: "{typography.body-sm}"
     rounded: "{rounded.pill}"
     padding: "0 16px"
     height: "44px"
-  sort-pill-active:
+  filter-chip-active:
     backgroundColor: "{colors.deep-pigeon-plum}"
     textColor: "{colors.pure-white}"
     rounded: "{rounded.pill}"
@@ -188,10 +208,11 @@ A restrained, ink-first palette anchored on pure white paper and deep plum autho
 - **Pure White** (`#ffffff`, `--surface-canvas`): Primary page canvas (~60% of every viewport), sticky header, `SearchBar` shell, `DealCard` body, popover panels, and `Sheet` surfaces so European city photography pops cleanly.
 - **Soft Warm Grey** (`#f3f1ee`, `--surface-subtle`): Warm paper-toned secondary surfaces — inset search fields, footer band, neutral badges, empty-state panels, skeleton loaders, hover fills on ghost controls, and selected metadata copy on dark surfaces.
 - **Muted Plum-Slate** (`#564d5e`, `--ink-secondary`): Secondary text and metadata (dates, flight/hotel sublines, field labels, legal disclosures, footer links) maintaining 7.3:1 contrast on Pure White.
-- **Plum Hairline** (`rgb(45 27 61 / 10%)`, `--border-hairline`): Passive 1px dividers for navbar, footer, section tops, card borders, sheet headers/footers, and card footer separators.
-- **Plum Border Strong** (`rgb(45 27 61 / 20%)`, `--border-strong`): Interactive 1px borders on `SearchBar`, ghost buttons, sort pills, hoverable fields/cards, and floating dropdown/popover panels.
+- **Plum Hairline** (`rgb(45 27 61 / 10%)`, `--border-hairline`): Passive 1px dividers for navbar, footer, section tops, card borders, sheet headers/footers, segmented trays, and card footer separators.
+- **Plum Border Strong** (`rgb(45 27 61 / 20%)`, `--border-strong`): Structural 1px borders on `SearchBar`, ghost buttons, hoverable fields/cards, and floating dropdown/popover panels.
+- **Plum Border Control** (`rgb(45 27 61 / 56%)`, `--border-control`): High-contrast (`>= 3.34:1` WCAG 1.4.11 on both `#ffffff` and `#f3f1ee`) 1px interactive control boundaries for unselected filter chips, `Filters` and mobile `Sort` select controls, active segmented sort tabs, `FilterSheet` option buttons and switch tracks, and mobile refresh controls.
 - **Plum Surface Hover** (`rgb(45 27 61 / 5%)`, `--surface-hover`): Subtle active press tint on navigation links.
-- **Plum Backdrop** (`rgb(45 27 61 / 48%)`): Solid translucent plum scrim behind native `<dialog>` `Sheet` overlays (never blurred).
+- **Plum Backdrop** (`rgb(45 27 61 / 48%)`, `--backdrop-scrim`): Solid translucent plum scrim behind native `<dialog>` `Sheet` overlays (never blurred).
 
 ### Named Rules
 
@@ -241,18 +262,18 @@ Flat-first with restrained structural lift. Routine separation relies on tonal p
 - **Floating Overlay** (`--shadow-float`: `0 12px 32px rgb(45 27 61 / 14%)`): Clear spatial separation for `OriginInput`/`DestinationInput` listboxes, `WeekendPicker` popovers, and desktop `Sheet` drawers.
 - **Modal Scrim** (`rgb(45 27 61 / 48%)`): Flat plum backdrop for native `<dialog>` sheets — never blurred.
 
-**Z-Index Ladder & Motion:** Six explicit layers (`--z-base: 1`, `--z-sticky: 20`, `--z-dropdown: 30`, `--z-drawer: 40`, `--z-modal: 50`, `--z-toast: 60`). Motion animates ONLY `transform` and `opacity` at `150ms` (`--duration-fast`) or `200ms` (`--duration-base`) using `cubic-bezier(0.2, 0, 0, 1)` (`--ease-standard`) — tactile `scale(0.98)`–`0.99` press feedback, `translateY(-2px)` card hover + `scale(1.03)` photo zoom guarded by `@media (hover: hover) and (pointer: fine)`, and full `0.01ms` / `animation: none` collapse under `@media (prefers-reduced-motion: reduce)`.
+**Z-Index Ladder & Motion:** Six explicit layers (`--z-base: 1`, `--z-sticky: 20`, `--z-dropdown: 30`, `--z-drawer: 40`, `--z-modal: 50`, `--z-toast: 60`). Motion animates ONLY `transform` and `opacity` at `150ms` (`--duration-fast`) or `200ms` (`--duration-base`) using `cubic-bezier(0.2, 0, 0, 1)` (`--ease-standard`) — tactile `scale(0.98)`–`0.99` press feedback, `translateY(-2px)` card hover + `scale(1.03)` photo zoom guarded by `@media (hover: hover) and (pointer: fine)`, and clean token-level collapse (`--duration-fast: 0ms; --duration-base: 0ms;` plus `animation: none` on spinners/skeletons) under `@media (prefers-reduced-motion: reduce)`.
 
 ### Named Rules
 
-**The Hairline Before Shadow Rule.** Reach first for 1px plum-tinted hairlines (rgb(45 27 61 / 10%) passive, rgb(45 27 61 / 20%) interactive) and tonal #f3f1ee fills. Reserve --shadow-card (0 1px 3px rgb(45 27 61 / 8%)) for bounded cards and search bars, and --shadow-float (0 12px 32px rgb(45 27 61 / 14%)) strictly for popovers, dropdowns, and desktop drawers.
+**The Hairline Before Shadow Rule.** Reach first for 1px plum-tinted hairlines (rgb(45 27 61 / 10%) passive, rgb(45 27 61 / 20%) structural, rgb(45 27 61 / 56%) interactive control boundaries) and tonal #f3f1ee fills. Reserve --shadow-card (0 1px 3px rgb(45 27 61 / 8%)) for bounded cards, active segmented sort tabs, and search bars, and --shadow-float (0 12px 32px rgb(45 27 61 / 14%)) strictly for popovers, dropdowns, pull-to-refresh pills, and desktop drawers.
 
 ## Shapes
 
-- **Three-Step Radius Scale:** Gently crisp small corners (`6px`, `--radius-sm`) for nested search fields, dropdown rows, IATA chips, segmented options, and nav links; medium architectural corners (`12px`, `--radius-md`) for `SearchBar`, `DealCard`, `Button`, popovers, empty panels, and desktop bottom-sheet top corners; full pill (`9999px`, `--radius-pill`) strictly for `Badge`, sort pills, and loading spinners.
-- **Concentric Geometry:** Inner `6px` search fields nest inside the `12px` `SearchBar` shell with `8px` padding; card media top corners subtract the 1px border (`calc(12px - 1px)`) so photos sit flush without corner bleed.
+- **Three-Step Radius Scale:** Gently crisp small corners (`6px`, `--radius-sm`) for nested search fields, dropdown rows, IATA chips, segmented sort tabs, mobile sort select, `Filters` dialog trigger, and nav links; medium architectural corners (`12px`, `--radius-md`) for `SearchBar`, segmented sort trays, `DealCard`, `Button`, popovers, empty panels, and desktop bottom-sheet top corners; full pill (`9999px`, `--radius-pill`) strictly for `Badge`, additive quick-filter chips, refresh buttons, switches, and loading spinners.
+- **Concentric Geometry:** Inner `6px` search fields nest inside the `12px` `SearchBar` shell with `8px` padding; inner `6px` sort tabs nest inside the `12px` `#f3f1ee` segmented tray with `4px` padding; card media top corners subtract the 1px border (`calc(12px - 1px)`) so photos sit flush without corner bleed.
 - **16:10 Media Framing:** Destination photography enforces explicit `aspect-ratio: 16 / 10`, `object-fit: cover`, and `overflow: clip` on `.media` (preventing Chromium subgrid collapse) with a `#f3f1ee` IATA fallback tile if an image fails to load.
-- **Border Restraint:** Never stack thick borders with heavy shadows. Use `1px solid var(--border-hairline)` for passive framing, `1px solid var(--border-strong)` for interactive resting/hover boundaries, and `1px solid var(--ink-primary)` for high-signal Trap Alert badges and active pills.
+- **Border Restraint:** Never stack thick borders with heavy shadows. Use `1px solid var(--border-hairline)` for passive framing, `1px solid var(--border-strong)` for structural containers, `1px solid var(--border-control)` (`>= 3.28:1`) for interactive control boundaries, and `1px solid var(--ink-primary)` for high-signal Trap Alert badges and active chips.
 
 ## Components
 
@@ -262,10 +283,11 @@ Tactile, ticket-stub actions with `44px` minimum height, `12px` radius (`6px` wh
 - **Sizes:** `sm` (`12px` horizontal padding, `14px` text, `44px` min-height), `md` (`16px` horizontal padding, `16px` text, `44px` min-height), `lg` (`24px` horizontal padding, `16px` text, `48px` min-height; `64px` inside desktop `SearchBar`).
 - **States:** Pointer-fine hover (`opacity: 0.9` on solid fills; `#f3f1ee` fill on ghost), `:focus-visible` (`2px solid #2d1b3d` + `2px` offset), `:active` (`scale(0.98)`), `:disabled` (`opacity: 0.48`, `not-allowed`), and `[aria-busy="true"]` (`opacity: 0.78` + `16px` inline spinner).
 
-### Badges & Sort Pills (`src/components/ui/Badge.tsx`, `src/components/deals/DealsGrid.tsx`)
-Compact pill signifiers (`9999px` radius, `tabular-nums`) carrying status without visual clutter.
-- **Badges (`4px 12px` padding, `12px` bold):** `roccosPick` (`#2d1b3d` fill, `#ffffff` text, `#b8f527` star icon), `trap` (`#ffffff` fill, `1px solid #2d1b3d` border, `#2d1b3d` text/icon), and `neutral` (`#f3f1ee` fill, hairline border, `#564d5e` text — used for freshness timestamps).
-- **Sort Pills (`0 16px` padding, `44px` min-height, `8px` gap):** Unselected white surface with `1px solid var(--border-strong)` and `#2d1b3d` 600 text; `[aria-pressed="true"]` flips to solid `#2d1b3d` with `#ffffff` ink; hover tints unselected pills `#f3f1ee` with `#2d1b3d` border; `:active` compresses `scale(0.98)`.
+### Badges, Sort Controls & Filter Toolbar (`src/components/ui/Badge.tsx`, `src/components/deals/DealsGrid.tsx`, `src/components/filters/*`)
+Role-differentiated departure-board controls so mutually exclusive sorting, modal sheet triggers, and additive filter chips never visually collide.
+- **Badges (`4px 12px` padding, `12px` bold, `9999px` radius, `tabular-nums`):** `roccosPick` (`#2d1b3d` fill, `#ffffff` text, `#b8f527` star icon), `trap` (`#ffffff` fill, `1px solid #2d1b3d` border, `#2d1b3d` text/icon), and `neutral` (`#f3f1ee` fill, hairline border, `#564d5e` text — used for freshness timestamps beside the `44×44px` `Refresh` action).
+- **Sort Controls (`DealsGrid`, `MobileSortSelect`):** On mobile (`< 768px`), renders as a compact `44px` native `<select>` (`16px+` font, `#ffffff` fill, `1px solid var(--border-control)`, `6px` radius, visible `"Sort:"` prefix) aligned on Row 1 beside `#f3f1ee` `Filters`. At `>= 768px`, renders as a roving-tabindex `radiogroup` inside a `#f3f1ee` segmented tray (`12px` radius, `4px` padding) with `44px`-tall `6px`-radius tabs; active `[aria-checked="true"]` elevates to `#ffffff` with `1px solid var(--border-control)` and `--shadow-card` (and `Highlight`/`HighlightText` in `forced-colors: active`).
+- **Quick-Filter Toolbar (`FilterBar`) & Sheet (`FilterSheet`):** `Filters` dialog button (`6px` radius, `#f3f1ee` resting / `#2d1b3d` active with `em`-scaled `tabular-nums` count pill) sits flush with the page gutter alongside pinned `Reset` (outside the scroll rail whenever customized) and **4 additive quick chips** (`Direct flights`, `Hotel 8.5+`, `Under €200`, `City center ≤ 3 km` — `9999px` pill, `44px` min-height, `1px solid var(--border-control)`). Active sheet-only presets mutate their budget/distance chip in place (`Under €150 ×`, `Within 1.5 km ×`) and `Extreme Budget ×` prepends at index `0` when explicitly enabled inside `FilterSheet` (whose 3 single-select groups use roving-tabindex `radiogroup`s, live match announcements, and a disabled 0-match CTA). A quiet `.metaRow` ledger note displays `7.5+ central hotels` (or `Quality floor off` under `Extreme Budget`).
 
 ### Unified Search Bar & Controls (`src/components/search/*`)
 A single bounded command strip (`#ffffff` shell, `1px solid var(--border-strong)`, `12px` radius, `8px` padding/gap, `--shadow-card`) housing four uniform `64px`-tall `#f3f1ee` inset controls (`6px` radius) plus the Acid Lime `Search` CTA.

@@ -3,11 +3,14 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import {
+  ANYWHERE_DESTINATION,
   parseSearchParamsWithDefaults,
   serializeDealsSearchParams,
   type DealsSearchParams,
+  type DestinationQuery,
   type WeekendId,
 } from "@/types/search";
+import { findDestinationCity } from "./destination-search";
 import type { SearchBarValues } from "./SearchBar";
 import { getNextBookableWeekends } from "./weekends";
 
@@ -18,6 +21,7 @@ export interface UseSearchUrlStateOptions {
 export interface SearchUrlStateResult {
   params: DealsSearchParams;
   values: SearchBarValues;
+  wasWeekendAdjusted: boolean;
   updateValues: (
     next: Partial<SearchBarValues>,
     options?: { history?: "replace" | "push" },
@@ -40,20 +44,47 @@ export function useSearchUrlState(
     [queryString],
   );
 
-  const resolvedWeekend: WeekendId = useMemo(() => {
-    if (params.weekend) return params.weekend;
-    return getNextBookableWeekends(params.window, referenceDate, 1)[0].id;
+  const { resolvedWeekend, wasWeekendAdjusted } = useMemo(() => {
+    const bookable = getNextBookableWeekends(params.window, referenceDate, 6);
+    if (params.weekend) {
+      const matched = bookable.find((option) => option.id === params.weekend);
+      if (matched) {
+        return {
+          resolvedWeekend: matched.id as WeekendId,
+          wasWeekendAdjusted: false,
+        };
+      }
+      return {
+        resolvedWeekend: bookable[0].id as WeekendId,
+        wasWeekendAdjusted: true,
+      };
+    }
+    return {
+      resolvedWeekend: bookable[0].id as WeekendId,
+      wasWeekendAdjusted: false,
+    };
   }, [params.weekend, params.window, referenceDate]);
+
+  const resolvedTo: DestinationQuery = useMemo(() => {
+    const destCity = findDestinationCity(params.to);
+    if (
+      destCity &&
+      destCity.iata.toUpperCase() === params.from.toUpperCase()
+    ) {
+      return ANYWHERE_DESTINATION;
+    }
+    return params.to;
+  }, [params.from, params.to]);
 
   const values: SearchBarValues = useMemo(
     () => ({
       from: params.from,
-      to: params.to,
+      to: resolvedTo,
       weekend: resolvedWeekend,
       window: params.window,
       guests: params.guests,
     }),
-    [params.from, params.to, resolvedWeekend, params.window, params.guests],
+    [params.from, resolvedTo, resolvedWeekend, params.window, params.guests],
   );
 
   const navigateWithParams = useCallback(
@@ -109,6 +140,7 @@ export function useSearchUrlState(
   return {
     params,
     values,
+    wasWeekendAdjusted,
     updateValues,
     commitSearch,
   };

@@ -60,4 +60,43 @@ describe("DestinationInput", () => {
     expect(onChange).toHaveBeenCalledWith("ANYWHERE", undefined);
     expect(combobox).toHaveValue("Anywhere");
   });
+
+  it("recovers from unmatched queries via a clickable Anywhere button, filters out originIata, and closes on blur", () => {
+    const onChange = vi.fn();
+    render(
+      <div>
+        <DestinationInput
+          defaultValue="porto"
+          originIata="LON"
+          onChange={onChange}
+        />
+        <button type="button">Next control</button>
+      </div>,
+    );
+
+    const combobox = screen.getByRole("combobox", { name: "Where" });
+    fireEvent.focus(combobox);
+
+    // London must be excluded when originIata is LON
+    expect(screen.queryByRole("option", { name: /London/i })).not.toBeInTheDocument();
+
+    // Unmatched query renders an actionable recovery button
+    fireEvent.change(combobox, { target: { value: "Narnia" } });
+    const recoverBtn = screen.getByRole("button", {
+      name: "Search Anywhere in Europe",
+    });
+    fireEvent.click(recoverBtn);
+
+    expect(onChange).toHaveBeenCalledWith("ANYWHERE", undefined);
+    expect(combobox).toHaveValue("Anywhere");
+    expect(combobox).toHaveAttribute("aria-expanded", "false");
+
+    // Reopen and blur to another control -> closes dropdown
+    fireEvent.focus(combobox);
+    expect(combobox).toHaveAttribute("aria-expanded", "true");
+    fireEvent.blur(combobox, {
+      relatedTarget: screen.getByRole("button", { name: "Next control" }),
+    });
+    expect(combobox).toHaveAttribute("aria-expanded", "false");
+  });
 });

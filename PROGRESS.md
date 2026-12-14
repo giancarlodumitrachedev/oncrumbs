@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 12 / 55
-- **Next Phase:** Phase 13
+- **Current Phase Completed:** 13 / 55
+- **Next Phase:** Phase 14
 - **Active Chat Block:** Chat 3 (Phases 11–15)
 - **Repo Map Status:** Fresh `.codesight/CODESIGHT.md` active for Chat 3.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 13: Quality-Floor Filter Bar & Mobile Bottom-Sheet Filters
+- **Files touched:** Created `src/components/filters/` (`deal-filters.ts`, `FilterBar.tsx`, `FilterSheet.tsx`, tests/CSS/index), `src/components/deals/deals-toolbar-context.tsx`, `MobileSortSelect.module.css`, `DealCardSkeleton.tsx` (+ CSS), `src/components/home/HomeRefreshProvider.tsx` (+ CSS/test), `src/app/loading.tsx` (+ CSS); updated `DealsGrid.tsx`/CSS, `UrlSyncedDealsSection.tsx`, `Sheet.module.css`, `Button.module.css`, `tokens.css`, `base.css`, `reset.css`, `DESIGN.md`, `.impeccable/design.json`, `src/app/page.tsx`, and tests.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (26 files / 107 tests passed), `npm run build` (0 — `/` statically prerendered), `npx impeccable detect src/` (0 findings across 97 files), and live URL `impeccable detect` across `360x800`, `390x844`, `412x915`, `768x1024`, `1024x900`, `1440x900` (0 findings).
+- **Browser check (`320px`–`1440px` + `200%` zoom + `forced-colors`):** Verified via headless Edge CDP + visual screenshots (`0px` horizontal shift when tapping scrolled mobile `City center ≤ 3 km` with `Reset` pinned outside `.rail`; `Sort: Best Hotel Rating` unclipped on `#ffffff` at `360px` active & `200%` zoom; `FilterSheet` `0px` horizontal overflow at `200%` zoom `360px` with wrapping Apply CTA; `forced-colors: active` OFF switch thumbs & Sort caret `21:1`; 1:1 inline chip sync `Under €150`/`Within 1.5 km` + prepended `Extreme Budget ×`; `768px` active keeps `Filters` inline with Row 1 chips; `1024px` keeps `Sort by` unwrapped; `320px` single-row `.metaRow`; `0` console errors).
+- **Decisions/gotchas:** Resolved all 12 round-2 critique/audit findings (`F1`–`F12`) — bumped `--border-control` to `56%` (`>= 3.34:1` on both `#ffffff` & `#f3f1ee`), added `--backdrop-scrim`, decoupled `Any rating` into explicit `Extreme Budget` opt-in, normalized `Within 5 km` when turning `Extreme Budget` off (zero ghost `Filters 1`), upgraded `FilterSheet` single-selects to roving-tabindex `radiogroup`s with live count & disabled 0-match CTA, added Rocco empty-state copy & quiet `7.5+ central hotels` / `Quality floor off` ledger cue, and removed unused `toggleQualityFloor75Filter`.
+- **Next:** Re-run `/impeccable critique` to verify score jump, commit Phase 13, and begin Phase 14 ("Rocco's Trap Alert" Inline Callout Component).
 
 ### Phase 12: Weekend Deals Grid & Instant Sort Bar
 - **Files touched:** Created `src/components/deals/deal-sort.ts`, `DealsGrid.tsx`, `DealsGrid.module.css`, `DealsGrid.test.tsx`, `UrlSyncedDealsSection.tsx`, `UrlSyncedDealsSection.test.tsx`; updated `src/components/deals/index.ts`, `src/app/page.tsx`, and `src/app/page.test.tsx`.

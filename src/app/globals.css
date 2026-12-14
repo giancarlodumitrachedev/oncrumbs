@@ -4,3 +4,13 @@
 @import url("../styles/tokens.css");
 @import url("../styles/base.css");
 @import url("../styles/utilities.css");
+
+/* Remove mobile blue tap flash on clickable divs, pills, and buttons */
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide sticky focus rings on mobile taps while keeping keyboard Tab accessibility */
+:focus:not(:focus-visible) {
+    outline: none;
+}

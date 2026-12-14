@@ -117,4 +117,26 @@ describe("OriginInput", () => {
     fireEvent.focus(disabledCombobox);
     expect(disabledCombobox).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("closes on container blur and honors data-suppress-open on programmatic focus", () => {
+    render(
+      <div>
+        <OriginInput />
+        <button type="button">Next field</button>
+      </div>,
+    );
+
+    const combobox = screen.getByRole("combobox", { name: "From" });
+    const nextBtn = screen.getByRole("button", { name: "Next field" });
+
+    fireEvent.focus(combobox);
+    expect(combobox).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.blur(combobox, { relatedTarget: nextBtn });
+    expect(combobox).toHaveAttribute("aria-expanded", "false");
+
+    combobox.dataset.suppressOpen = "true";
+    fireEvent.focus(combobox);
+    expect(combobox).toHaveAttribute("aria-expanded", "false");
+  });
 });

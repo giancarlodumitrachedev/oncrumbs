@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 import type { GuestCount, WeekendWindow } from "@/types/deal";
 import {
@@ -12,8 +12,12 @@ import {
   type WeekendId,
   type WeekendOption,
 } from "@/types/search";
-import { DestinationInput } from "./DestinationInput";
-import { OriginInput } from "./OriginInput";
+import { findDestinationCity } from "./destination-search";
+import {
+  DestinationInput,
+  type DestinationInputHandle,
+} from "./DestinationInput";
+import { OriginInput, type OriginInputHandle } from "./OriginInput";
 import { TravelerToggle } from "./TravelerToggle";
 import { WeekendPicker } from "./WeekendPicker";
 import { getNextBookableWeekends, parseWeekendIdWindow } from "./weekends";
@@ -82,6 +86,8 @@ export function SearchBar({
   const fromId = `${idPrefix}-from`;
   const toId = `${idPrefix}-to`;
   const datesId = `${idPrefix}-dates`;
+  const originActionRef = useRef<OriginInputHandle>(null);
+  const destinationActionRef = useRef<DestinationInputHandle>(null);
 
   const initialWindow: WeekendWindow =
     controlledValues?.window ??
@@ -128,8 +134,23 @@ export function SearchBar({
   }
 
   function handleFromChange(iata: string) {
-    if (!controlledValues) setInternalFrom(iata);
-    emitChange({ from: iata });
+    const selectedDestCity = findDestinationCity(to);
+    const shouldResetDestination =
+      selectedDestCity !== undefined &&
+      selectedDestCity.iata.toUpperCase() === iata.toUpperCase();
+
+    if (!controlledValues) {
+      setInternalFrom(iata);
+      if (shouldResetDestination) {
+        setInternalTo(ANYWHERE_DESTINATION);
+      }
+    }
+
+    emitChange(
+      shouldResetDestination
+        ? { from: iata, to: ANYWHERE_DESTINATION }
+        : { from: iata },
+    );
   }
 
   function handleToChange(destination: DestinationQuery) {
@@ -153,9 +174,37 @@ export function SearchBar({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const originResolution = originActionRef.current?.resolveForSubmit();
+    if (originResolution && !originResolution.ok) {
+      return;
+    }
+
+    const destinationResolution =
+      destinationActionRef.current?.resolveForSubmit();
+    if (destinationResolution && !destinationResolution.ok) {
+      return;
+    }
+
+    const nextFrom = (
+      originResolution?.iata ??
+      from.trim()
+    ) || DEFAULT_ORIGIN_IATA;
+    const rawTo = destinationResolution?.destination ?? to;
+    const matchedDestCity = findDestinationCity(rawTo);
+    const nextTo: DestinationQuery =
+      matchedDestCity &&
+      matchedDestCity.iata.toUpperCase() === nextFrom.toUpperCase()
+        ? ANYWHERE_DESTINATION
+        : rawTo;
+
+    if (nextTo !== rawTo && !controlledValues) {
+      setInternalTo(nextTo);
+    }
+
     onSearch?.({
-      from: from.trim() || DEFAULT_ORIGIN_IATA,
-      to,
+      from: nextFrom,
+      to: nextTo,
       weekend: weekendId,
       window: weekendWindow,
       guests,
@@ -178,6 +227,7 @@ export function SearchBar({
               value={from}
               onChange={handleFromChange}
               disabled={isDisabled}
+              actionRef={originActionRef}
             />
           )}
         </div>
@@ -187,8 +237,10 @@ export function SearchBar({
             <DestinationInput
               id={toId}
               value={to}
+              originIata={from}
               onChange={handleToChange}
               disabled={isDisabled}
+              actionRef={destinationActionRef}
             />
           )}
         </div>

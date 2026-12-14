@@ -8,6 +8,8 @@
     --accent-lime: #b8f527;
     --border-hairline: rgb(45 27 61 / 10%);
     --border-strong: rgb(45 27 61 / 20%);
+    --border-control: rgb(45 27 61 / 56%);
+    --backdrop-scrim: rgb(45 27 61 / 48%);
     --surface-hover: rgb(45 27 61 / 5%);
     --shadow-card: 0 1px 3px rgb(45 27 61 / 8%);
     --shadow-float: 0 12px 32px rgb(45 27 61 / 14%);
@@ -71,5 +73,12 @@
     --duration-fast: 150ms;
     --duration-base: 200ms;
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-base: 0ms;
+    }
   }
 }

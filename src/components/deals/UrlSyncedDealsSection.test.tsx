@@ -29,8 +29,11 @@ describe("UrlSyncedDealsSection", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("3 weekend deals")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Best Hotel Rating" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      screen.getByRole("radio", { name: "Best Hotel Rating" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("combobox", { name: "Sort weekend deals" }),
+    ).toHaveValue("rating");
 
     const cities = screen
       .getAllByRole("heading", { level: 3 })
@@ -44,7 +47,7 @@ describe("UrlSyncedDealsSection", () => {
 
     render(<UrlSyncedDealsSection />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Cheapest Total" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Cheapest Total" }));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [nextUrl, navOptions] = mockReplace.mock.calls[0] as [
@@ -58,5 +61,49 @@ describe("UrlSyncedDealsSection", () => {
     expect(parsed.get("weekend")).toBe("2027-01-15_fri-sun");
     expect(parsed.get("directOnly")).toBe("true");
     expect(parsed.get("sort")).toBe("cheapest");
+  });
+
+  it("applies URL quality-floor filters, syncs chip clicks to URL, and resets empty filtered results", () => {
+    mockSearchParamsString = "from=MIL&guests=2&maxBudget=200";
+
+    const { rerender } = render(<UrlSyncedDealsSection />);
+
+    // Under €200 drops Amsterdam (€244) and London (€259), leaving 4 deals
+    expect(screen.getByText("4 weekend deals")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Under €200" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    // Clicking Hotel 8.5+ updates URL via router.replace without scrolling
+    fireEvent.click(screen.getByRole("button", { name: "Hotel 8.5+" }));
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    const [nextUrl, navOptions] = mockReplace.mock.calls[0] as [
+      string,
+      { scroll: boolean },
+    ];
+    expect(navOptions).toEqual({ scroll: false });
+    const parsed = new URLSearchParams(nextUrl.split("?")[1]);
+    expect(parsed.get("minRating")).toBe("8.5");
+    expect(parsed.get("maxBudget")).toBe("200");
+
+    // Strict filter combo yielding 0 deals (1 Solo + Under €200) exposes Reset filters button
+    mockReplace.mockReset();
+    mockSearchParamsString = "from=MIL&guests=1&maxBudget=200";
+    rerender(<UrlSyncedDealsSection />);
+
+    expect(screen.getByText("0 weekend deals")).toBeInTheDocument();
+    expect(
+      screen.getByText("Even Rocco can't stretch crumbs this far."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Reset filters or raise your €200 cap."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    const [resetUrl] = mockReplace.mock.calls[0] as [string];
+    const resetParams = new URLSearchParams(resetUrl.split("?")[1]);
+    expect(resetParams.get("maxBudget")).toBeNull();
+    expect(resetParams.get("extremeBudget")).toBeNull();
   });
 });
