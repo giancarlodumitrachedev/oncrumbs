@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 20 / 55
-- **Next Phase:** Phase 21
-- **Active Chat Block:** Chat 4 complete (Phases 16–20) — ready for fresh Chat 5 (Phases 21–25: Database, Redis Cache & Scoring Engine)
-- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 20 before starting Chat 5.
+- **Current Phase Completed:** 21 / 55
+- **Next Phase:** Phase 22
+- **Active Chat Block:** Chat 5 in progress (Phases 21–25: Database, Redis Cache & Scoring Engine)
+- **Repo Map Status:** `.codesight/CODESIGHT.md` refreshed before Chat 5; refresh again before Chat 6 (Phase 26).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 21: PostgreSQL + Drizzle ORM Schema & Migrations
+- **Files touched:** Created `drizzle.config.ts`, `src/db/schema.ts`, `src/db/index.ts`, `src/db/schema.test.ts`, `src/db/index.test.ts`, and initial SQL migration `drizzle/0000_init_schema.sql` (+ `drizzle/meta/_journal.json`, `drizzle/meta/0000_snapshot.json`); updated `package.json` (`db:generate`, `db:migrate`, `db:push`, `db:studio` alongside `drizzle-orm`, `pg`, `@types/pg`, `drizzle-kit`, `dotenv`).
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/ drizzle.config.ts` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (40 files / 161 tests passed), `npx drizzle-kit check` (0), `npm run build` (0 — `/` stays statically prerendered without `DATABASE_URL`), and `npx impeccable detect src/` (0 anti-patterns across 137 files).
+- **Design & Browser check (`360px` & `1440px`):** No UI/CSS files or visible copy added; verified live `/` via Chrome DevTools subagent at `360x800` & `1440x900` (`visualHorizontalOverflow: false`, container widths `<= 360px` / `<= 1425px`, Direction D tokens `#fff`/`#f3f1ee`/`#2d1b3d`/`#564d5e`/`#b8f527` and `tabular-nums` intact, 0 uncaught JS errors; only expected `/how-it-works` `<Link>` prefetch 404 deferred to Phase 43).
+- **Decisions/gotchas:** Used Drizzle `numeric(..., { mode: "number" })` so DB prices/ratings/scores align with `src/types/deal.ts`; made `db` a lazy HMR-safe `Proxy` over `globalThis` (with `then: undefined`) so `next build` and mock-mode tests never crash when `DATABASE_URL` is unset; set `outbound_clicks.deal_id` to `ON DELETE set null` to preserve historical click attribution and `price_alerts` to `UNIQUE NULLS NOT DISTINCT` for "Anywhere" alerts; kept zero checkout/payment tables per EU Package Travel Directive.
+- **Next:** Commit Phase 21 and begin Phase 22 (`src/lib/cache.ts` Redis cache layer & Stale-While-Revalidate utility).
 
 ### Phase 20: One-Tap Deal Share (WhatsApp/DM Ready)
 - **Files touched:** Created `src/components/drawer/share-deal.ts`, `share-deal.test.ts`, `ShareDealButton.tsx`, `ShareDealButton.module.css`, and `ShareDealButton.test.tsx`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/ui/Sheet.tsx`, `Sheet.module.css`.

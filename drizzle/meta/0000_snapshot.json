@@ -1,0 +1,1698 @@
+{
+  "id": "2bb56e00-9255-4fca-9878-2c9f011cb95e",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.airports": {
+      "name": "airports",
+      "schema": "",
+      "columns": {
+        "iata": {
+          "name": "iata",
+          "type": "char(3)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country": {
+          "name": "country",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lat": {
+          "name": "lat",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lng": {
+          "name": "lng",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_launch_hub": {
+          "name": "is_launch_hub",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "airports_launch_hub_idx": {
+          "name": "airports_launch_hub_idx",
+          "columns": [
+            {
+              "expression": "is_launch_hub",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "airports_iata_upper_chk": {
+          "name": "airports_iata_upper_chk",
+          "value": "\"airports\".\"iata\" ~ '^[A-Z]{3}$'"
+        },
+        "airports_lat_range_chk": {
+          "name": "airports_lat_range_chk",
+          "value": "\"airports\".\"lat\" >= -90 AND \"airports\".\"lat\" <= 90"
+        },
+        "airports_lng_range_chk": {
+          "name": "airports_lng_range_chk",
+          "value": "\"airports\".\"lng\" >= -180 AND \"airports\".\"lng\" <= 180"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.cached_flights": {
+      "name": "cached_flights",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "origin_iata": {
+          "name": "origin_iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dest_iata": {
+          "name": "dest_iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weekend_window": {
+          "name": "weekend_window",
+          "type": "weekend_window",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_date": {
+          "name": "depart_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "return_date": {
+          "name": "return_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_at": {
+          "name": "depart_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "return_at": {
+          "name": "return_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "airline": {
+          "name": "airline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stops": {
+          "name": "stops",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "duration_min": {
+          "name": "duration_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_eur": {
+          "name": "price_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "affiliate_url": {
+          "name": "affiliate_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partner_name": {
+          "name": "partner_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "found_at": {
+          "name": "found_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "cached_flights_route_window_uq": {
+          "name": "cached_flights_route_window_uq",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "dest_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "weekend_window",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "depart_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cached_flights_origin_window_date_idx": {
+          "name": "cached_flights_origin_window_date_idx",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "weekend_window",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "depart_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cached_flights_expires_at_idx": {
+          "name": "cached_flights_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cached_flights_origin_iata_airports_iata_fk": {
+          "name": "cached_flights_origin_iata_airports_iata_fk",
+          "tableFrom": "cached_flights",
+          "tableTo": "airports",
+          "columnsFrom": [
+            "origin_iata"
+          ],
+          "columnsTo": [
+            "iata"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "cached_flights_dest_iata_upper_chk": {
+          "name": "cached_flights_dest_iata_upper_chk",
+          "value": "\"cached_flights\".\"dest_iata\" ~ '^[A-Z]{3}$'"
+        },
+        "cached_flights_distinct_airports_chk": {
+          "name": "cached_flights_distinct_airports_chk",
+          "value": "\"cached_flights\".\"origin_iata\" <> \"cached_flights\".\"dest_iata\""
+        },
+        "cached_flights_return_after_depart_date_chk": {
+          "name": "cached_flights_return_after_depart_date_chk",
+          "value": "\"cached_flights\".\"return_date\" > \"cached_flights\".\"depart_date\""
+        },
+        "cached_flights_return_after_depart_at_chk": {
+          "name": "cached_flights_return_after_depart_at_chk",
+          "value": "\"cached_flights\".\"return_at\" > \"cached_flights\".\"depart_at\""
+        },
+        "cached_flights_stops_nonnegative_chk": {
+          "name": "cached_flights_stops_nonnegative_chk",
+          "value": "\"cached_flights\".\"stops\" >= 0"
+        },
+        "cached_flights_duration_positive_chk": {
+          "name": "cached_flights_duration_positive_chk",
+          "value": "\"cached_flights\".\"duration_min\" > 0"
+        },
+        "cached_flights_price_nonnegative_chk": {
+          "name": "cached_flights_price_nonnegative_chk",
+          "value": "\"cached_flights\".\"price_eur\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.cached_hotels": {
+      "name": "cached_hotels",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "city_slug": {
+          "name": "city_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weekend_window": {
+          "name": "weekend_window",
+          "type": "weekend_window",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "check_in_date": {
+          "name": "check_in_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "check_out_date": {
+          "name": "check_out_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guests": {
+          "name": "guests",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 2
+        },
+        "tier": {
+          "name": "tier",
+          "type": "hotel_tier",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stars": {
+          "name": "stars",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rating": {
+          "name": "rating",
+          "type": "numeric(3, 1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_count": {
+          "name": "review_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "distance_km": {
+          "name": "distance_km",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "perks": {
+          "name": "perks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_total_eur": {
+          "name": "price_total_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_per_night_eur": {
+          "name": "price_per_night_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "affiliate_url": {
+          "name": "affiliate_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partner_name": {
+          "name": "partner_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meets_quality_floor": {
+          "name": "meets_quality_floor",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "found_at": {
+          "name": "found_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "cached_hotels_city_window_guests_tier_uq": {
+          "name": "cached_hotels_city_window_guests_tier_uq",
+          "columns": [
+            {
+              "expression": "city_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "weekend_window",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "check_in_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guests",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cached_hotels_city_dates_idx": {
+          "name": "cached_hotels_city_dates_idx",
+          "columns": [
+            {
+              "expression": "city_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "check_in_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "check_out_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cached_hotels_expires_at_idx": {
+          "name": "cached_hotels_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cached_hotels_city_slug_cities_slug_fk": {
+          "name": "cached_hotels_city_slug_cities_slug_fk",
+          "tableFrom": "cached_hotels",
+          "tableTo": "cities",
+          "columnsFrom": [
+            "city_slug"
+          ],
+          "columnsTo": [
+            "slug"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "cached_hotels_guests_chk": {
+          "name": "cached_hotels_guests_chk",
+          "value": "\"cached_hotels\".\"guests\" IN (1, 2)"
+        },
+        "cached_hotels_checkout_after_checkin_chk": {
+          "name": "cached_hotels_checkout_after_checkin_chk",
+          "value": "\"cached_hotels\".\"check_out_date\" > \"cached_hotels\".\"check_in_date\""
+        },
+        "cached_hotels_stars_range_chk": {
+          "name": "cached_hotels_stars_range_chk",
+          "value": "\"cached_hotels\".\"stars\" >= 1 AND \"cached_hotels\".\"stars\" <= 5"
+        },
+        "cached_hotels_rating_range_chk": {
+          "name": "cached_hotels_rating_range_chk",
+          "value": "\"cached_hotels\".\"rating\" >= 0 AND \"cached_hotels\".\"rating\" <= 10"
+        },
+        "cached_hotels_review_count_nonnegative_chk": {
+          "name": "cached_hotels_review_count_nonnegative_chk",
+          "value": "\"cached_hotels\".\"review_count\" >= 0"
+        },
+        "cached_hotels_distance_nonnegative_chk": {
+          "name": "cached_hotels_distance_nonnegative_chk",
+          "value": "\"cached_hotels\".\"distance_km\" >= 0"
+        },
+        "cached_hotels_perks_array_chk": {
+          "name": "cached_hotels_perks_array_chk",
+          "value": "jsonb_typeof(\"cached_hotels\".\"perks\") = 'array' AND jsonb_array_length(\"cached_hotels\".\"perks\") BETWEEN 1 AND 2"
+        },
+        "cached_hotels_price_per_night_positive_chk": {
+          "name": "cached_hotels_price_per_night_positive_chk",
+          "value": "\"cached_hotels\".\"price_per_night_eur\" > 0"
+        },
+        "cached_hotels_price_total_gte_night_chk": {
+          "name": "cached_hotels_price_total_gte_night_chk",
+          "value": "\"cached_hotels\".\"price_total_eur\" >= \"cached_hotels\".\"price_per_night_eur\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.cities": {
+      "name": "cities",
+      "schema": "",
+      "columns": {
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country": {
+          "name": "country",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iata": {
+          "name": "iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "center_lat": {
+          "name": "center_lat",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "center_lng": {
+          "name": "center_lng",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "avg_weekend_total_eur": {
+          "name": "avg_weekend_total_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "cities_iata_idx": {
+          "name": "cities_iata_idx",
+          "columns": [
+            {
+              "expression": "iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cities_country_idx": {
+          "name": "cities_country_idx",
+          "columns": [
+            {
+              "expression": "country",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "cities_slug_format_chk": {
+          "name": "cities_slug_format_chk",
+          "value": "\"cities\".\"slug\" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'"
+        },
+        "cities_iata_upper_chk": {
+          "name": "cities_iata_upper_chk",
+          "value": "\"cities\".\"iata\" ~ '^[A-Z]{3}$'"
+        },
+        "cities_center_lat_range_chk": {
+          "name": "cities_center_lat_range_chk",
+          "value": "\"cities\".\"center_lat\" >= -90 AND \"cities\".\"center_lat\" <= 90"
+        },
+        "cities_center_lng_range_chk": {
+          "name": "cities_center_lng_range_chk",
+          "value": "\"cities\".\"center_lng\" >= -180 AND \"cities\".\"center_lng\" <= 180"
+        },
+        "cities_avg_weekend_total_positive_chk": {
+          "name": "cities_avg_weekend_total_positive_chk",
+          "value": "\"cities\".\"avg_weekend_total_eur\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.outbound_clicks": {
+      "name": "outbound_clicks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "click_type": {
+          "name": "click_type",
+          "type": "outbound_click_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deal_id": {
+          "name": "deal_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origin_iata": {
+          "name": "origin_iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dest_city_slug": {
+          "name": "dest_city_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partner_name": {
+          "name": "partner_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offer_id": {
+          "name": "offer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quoted_price_eur": {
+          "name": "quoted_price_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guests": {
+          "name": "guests",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 2
+        },
+        "sub_id": {
+          "name": "sub_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "utm_source": {
+          "name": "utm_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "utm_medium": {
+          "name": "utm_medium",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "utm_campaign": {
+          "name": "utm_campaign",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "utm_content": {
+          "name": "utm_content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clicked_at": {
+          "name": "clicked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "outbound_clicks_clicked_at_idx": {
+          "name": "outbound_clicks_clicked_at_idx",
+          "columns": [
+            {
+              "expression": "clicked_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbound_clicks_campaign_type_idx": {
+          "name": "outbound_clicks_campaign_type_idx",
+          "columns": [
+            {
+              "expression": "utm_campaign",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "click_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbound_clicks_deal_id_idx": {
+          "name": "outbound_clicks_deal_id_idx",
+          "columns": [
+            {
+              "expression": "deal_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "outbound_clicks_deal_id_weekend_deals_id_fk": {
+          "name": "outbound_clicks_deal_id_weekend_deals_id_fk",
+          "tableFrom": "outbound_clicks",
+          "tableTo": "weekend_deals",
+          "columnsFrom": [
+            "deal_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "outbound_clicks_origin_iata_upper_chk": {
+          "name": "outbound_clicks_origin_iata_upper_chk",
+          "value": "\"outbound_clicks\".\"origin_iata\" ~ '^[A-Z]{3}$'"
+        },
+        "outbound_clicks_guests_chk": {
+          "name": "outbound_clicks_guests_chk",
+          "value": "\"outbound_clicks\".\"guests\" IN (1, 2)"
+        },
+        "outbound_clicks_quoted_price_nonnegative_chk": {
+          "name": "outbound_clicks_quoted_price_nonnegative_chk",
+          "value": "\"outbound_clicks\".\"quoted_price_eur\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.price_alerts": {
+      "name": "price_alerts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "origin_iata": {
+          "name": "origin_iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dest_city_slug": {
+          "name": "dest_city_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_total_eur": {
+          "name": "max_total_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guests": {
+          "name": "guests",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 2
+        },
+        "status": {
+          "name": "status",
+          "type": "price_alert_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "confirm_token_hash": {
+          "name": "confirm_token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unsubscribe_token_hash": {
+          "name": "unsubscribe_token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_notified_at": {
+          "name": "last_notified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "price_alerts_status_origin_idx": {
+          "name": "price_alerts_status_origin_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "price_alerts_origin_iata_airports_iata_fk": {
+          "name": "price_alerts_origin_iata_airports_iata_fk",
+          "tableFrom": "price_alerts",
+          "tableTo": "airports",
+          "columnsFrom": [
+            "origin_iata"
+          ],
+          "columnsTo": [
+            "iata"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "price_alerts_dest_city_slug_cities_slug_fk": {
+          "name": "price_alerts_dest_city_slug_cities_slug_fk",
+          "tableFrom": "price_alerts",
+          "tableTo": "cities",
+          "columnsFrom": [
+            "dest_city_slug"
+          ],
+          "columnsTo": [
+            "slug"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "price_alerts_email_route_guests_uq": {
+          "name": "price_alerts_email_route_guests_uq",
+          "nullsNotDistinct": true,
+          "columns": [
+            "email",
+            "origin_iata",
+            "dest_city_slug",
+            "guests"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "price_alerts_guests_chk": {
+          "name": "price_alerts_guests_chk",
+          "value": "\"price_alerts\".\"guests\" IN (1, 2)"
+        },
+        "price_alerts_max_total_positive_chk": {
+          "name": "price_alerts_max_total_positive_chk",
+          "value": "\"price_alerts\".\"max_total_eur\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.trap_alerts": {
+      "name": "trap_alerts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "origin_iata": {
+          "name": "origin_iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dest_city_slug": {
+          "name": "dest_city_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weekend_window": {
+          "name": "weekend_window",
+          "type": "weekend_window",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_date": {
+          "name": "depart_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "return_date": {
+          "name": "return_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "flight_price_eur": {
+          "name": "flight_price_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "median_hotel_night_eur": {
+          "name": "median_hotel_night_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_solo_weekend_eur": {
+          "name": "total_solo_weekend_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "severity_ratio": {
+          "name": "severity_ratio",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "headline": {
+          "name": "headline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cached_at": {
+          "name": "cached_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "trap_alerts_route_window_date_uq": {
+          "name": "trap_alerts_route_window_date_uq",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "dest_city_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "weekend_window",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "depart_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trap_alerts_origin_severity_idx": {
+          "name": "trap_alerts_origin_severity_idx",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "severity_ratio",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "trap_alerts_origin_iata_airports_iata_fk": {
+          "name": "trap_alerts_origin_iata_airports_iata_fk",
+          "tableFrom": "trap_alerts",
+          "tableTo": "airports",
+          "columnsFrom": [
+            "origin_iata"
+          ],
+          "columnsTo": [
+            "iata"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "trap_alerts_dest_city_slug_cities_slug_fk": {
+          "name": "trap_alerts_dest_city_slug_cities_slug_fk",
+          "tableFrom": "trap_alerts",
+          "tableTo": "cities",
+          "columnsFrom": [
+            "dest_city_slug"
+          ],
+          "columnsTo": [
+            "slug"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "trap_alerts_return_after_depart_chk": {
+          "name": "trap_alerts_return_after_depart_chk",
+          "value": "\"trap_alerts\".\"return_date\" > \"trap_alerts\".\"depart_date\""
+        },
+        "trap_alerts_flight_price_nonnegative_chk": {
+          "name": "trap_alerts_flight_price_nonnegative_chk",
+          "value": "\"trap_alerts\".\"flight_price_eur\" >= 0"
+        },
+        "trap_alerts_median_hotel_positive_chk": {
+          "name": "trap_alerts_median_hotel_positive_chk",
+          "value": "\"trap_alerts\".\"median_hotel_night_eur\" > 0"
+        },
+        "trap_alerts_total_solo_positive_chk": {
+          "name": "trap_alerts_total_solo_positive_chk",
+          "value": "\"trap_alerts\".\"total_solo_weekend_eur\" > 0"
+        },
+        "trap_alerts_severity_positive_chk": {
+          "name": "trap_alerts_severity_positive_chk",
+          "value": "\"trap_alerts\".\"severity_ratio\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.weekend_deals": {
+      "name": "weekend_deals",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "origin_iata": {
+          "name": "origin_iata",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dest_city_slug": {
+          "name": "dest_city_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weekend_window": {
+          "name": "weekend_window",
+          "type": "weekend_window",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_date": {
+          "name": "depart_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "return_date": {
+          "name": "return_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guests": {
+          "name": "guests",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 2
+        },
+        "flight_id": {
+          "name": "flight_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selected_hotel_id": {
+          "name": "selected_hotel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hotel_ids": {
+          "name": "hotel_ids",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_per_person_eur": {
+          "name": "total_per_person_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_group_eur": {
+          "name": "total_group_eur",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value_score": {
+          "name": "value_score",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_roccos_pick": {
+          "name": "is_roccos_pick",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_trap": {
+          "name": "is_trap",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "trap_reason": {
+          "name": "trap_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cached_at": {
+          "name": "cached_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "weekend_deals_route_window_guests_uq": {
+          "name": "weekend_deals_route_window_guests_uq",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "dest_city_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "weekend_window",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "depart_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guests",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "weekend_deals_origin_window_date_guests_score_idx": {
+          "name": "weekend_deals_origin_window_date_guests_score_idx",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "weekend_window",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "depart_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guests",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "value_score",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "weekend_deals_origin_total_idx": {
+          "name": "weekend_deals_origin_total_idx",
+          "columns": [
+            {
+              "expression": "origin_iata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guests",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "total_per_person_eur",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "weekend_deals_dest_slug_idx": {
+          "name": "weekend_deals_dest_slug_idx",
+          "columns": [
+            {
+              "expression": "dest_city_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "weekend_deals_origin_iata_airports_iata_fk": {
+          "name": "weekend_deals_origin_iata_airports_iata_fk",
+          "tableFrom": "weekend_deals",
+          "tableTo": "airports",
+          "columnsFrom": [
+            "origin_iata"
+          ],
+          "columnsTo": [
+            "iata"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "weekend_deals_dest_city_slug_cities_slug_fk": {
+          "name": "weekend_deals_dest_city_slug_cities_slug_fk",
+          "tableFrom": "weekend_deals",
+          "tableTo": "cities",
+          "columnsFrom": [
+            "dest_city_slug"
+          ],
+          "columnsTo": [
+            "slug"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "weekend_deals_flight_id_cached_flights_id_fk": {
+          "name": "weekend_deals_flight_id_cached_flights_id_fk",
+          "tableFrom": "weekend_deals",
+          "tableTo": "cached_flights",
+          "columnsFrom": [
+            "flight_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "weekend_deals_selected_hotel_id_cached_hotels_id_fk": {
+          "name": "weekend_deals_selected_hotel_id_cached_hotels_id_fk",
+          "tableFrom": "weekend_deals",
+          "tableTo": "cached_hotels",
+          "columnsFrom": [
+            "selected_hotel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "weekend_deals_guests_chk": {
+          "name": "weekend_deals_guests_chk",
+          "value": "\"weekend_deals\".\"guests\" IN (1, 2)"
+        },
+        "weekend_deals_return_after_depart_chk": {
+          "name": "weekend_deals_return_after_depart_chk",
+          "value": "\"weekend_deals\".\"return_date\" > \"weekend_deals\".\"depart_date\""
+        },
+        "weekend_deals_hotel_ids_array_chk": {
+          "name": "weekend_deals_hotel_ids_array_chk",
+          "value": "jsonb_typeof(\"weekend_deals\".\"hotel_ids\") = 'array' AND jsonb_array_length(\"weekend_deals\".\"hotel_ids\") BETWEEN 1 AND 3"
+        },
+        "weekend_deals_total_per_person_positive_chk": {
+          "name": "weekend_deals_total_per_person_positive_chk",
+          "value": "\"weekend_deals\".\"total_per_person_eur\" > 0"
+        },
+        "weekend_deals_total_group_gte_per_person_chk": {
+          "name": "weekend_deals_total_group_gte_per_person_chk",
+          "value": "\"weekend_deals\".\"total_group_eur\" >= \"weekend_deals\".\"total_per_person_eur\""
+        },
+        "weekend_deals_trap_reason_required_chk": {
+          "name": "weekend_deals_trap_reason_required_chk",
+          "value": "NOT \"weekend_deals\".\"is_trap\" OR (\"weekend_deals\".\"trap_reason\" IS NOT NULL AND length(trim(\"weekend_deals\".\"trap_reason\")) > 0)"
+        },
+        "weekend_deals_trap_not_roccos_pick_chk": {
+          "name": "weekend_deals_trap_not_roccos_pick_chk",
+          "value": "NOT (\"weekend_deals\".\"is_trap\" AND \"weekend_deals\".\"is_roccos_pick\")"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.hotel_tier": {
+      "name": "hotel_tier",
+      "schema": "public",
+      "values": [
+        "budget",
+        "value",
+        "upgrade"
+      ]
+    },
+    "public.outbound_click_type": {
+      "name": "outbound_click_type",
+      "schema": "public",
+      "values": [
+        "flight",
+        "hotel"
+      ]
+    },
+    "public.price_alert_status": {
+      "name": "price_alert_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "active",
+        "unsubscribed"
+      ]
+    },
+    "public.weekend_window": {
+      "name": "weekend_window",
+      "schema": "public",
+      "values": [
+        "fri-sun",
+        "sat-mon",
+        "fri-mon"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
