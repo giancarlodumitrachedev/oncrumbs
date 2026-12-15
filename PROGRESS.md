@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 24 / 55
-- **Next Phase:** Phase 25
-- **Active Chat Block:** Chat 5 in progress (Phases 21–25: Database, Redis Cache & Scoring Engine)
-- **Repo Map Status:** `.codesight/CODESIGHT.md` refreshed before Chat 5; refresh again before Chat 6 (Phase 26).
+- **Current Phase Completed:** 25 / 55
+- **Next Phase:** Phase 26
+- **Active Chat Block:** Chat 5 complete (Phases 21–25) — ready for fresh Chat 6 (Phases 26–30: Travelpayouts Flight API Pipeline)
+- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 25 before starting Chat 6.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 25: Automated Trap Detection Engine & Content Feed Logic
+- **Files touched:** Created `src/lib/traps.ts` and `src/lib/traps.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (44 files / 195 tests passed — 8 new trap/feed tests covering exact thresholds, quality-floor median filtering, `€0` promo denominator guard, 3-night stays, 100% parity with `MOCK_DEALS`/`MOCK_TRAP_ALERTS`, content feed ranking, and banned-word checks), `npm run build` (0 — `/` stays statically prerendered), and `npx impeccable detect src/` (0 anti-patterns across 145 files).
+- **Design & Copy check:** No UI/CSS files modified (0 violations of `DESIGN_RULES.md`); all 5 generated user-visible copy templates (`formatTrapHeadline`, `formatTrapReason`, `formatRoccoTrapHook` with/without alternative, `formatRoccoValueHook`) passed the `humanizer` skill + `COPY_RULES.md` gate with 0 banned words, EU independent-booking phrasing, and Stop-Slop scores `48–50/50`.
+- **Decisions/gotchas:** Filtered candidate hotels through `meetsQualityFloor` (`>= 7.5/10` & `<= 5 km`) before computing `medianHotelNightEur` so cheap low-rated hostels/remote motels cannot mask a real hotel trap; floored `severityRatio` denominator at `Math.max(flightPriceEur, 1)` to prevent `Infinity`/`NaN` on `€0` promo fares; built deterministic `buildRoccoContentFeed` pairing each ranked trap with its cheapest same-origin non-trap alternative deal for Phase 51 `/admin/rocco-feed`.
+- **Next:** Commit Phase 25, refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`), and start fresh Chat 6 at Phase 26 (`src/lib/env.ts` Zod env validation + `src/lib/http.ts` resilient HTTP client).
 
 ### Phase 24: Total-Cost Value Score Engine & Unit Tests
 - **Files touched:** Created `src/lib/scoring.ts` and `src/lib/scoring.test.ts`.
