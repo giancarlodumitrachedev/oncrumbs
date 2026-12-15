@@ -91,12 +91,12 @@ describe("ShareDealButton", () => {
     });
 
     expect(writeTextSpy).toHaveBeenCalledWith(
-      "Milan -> Porto (Fri-Sun): €142 total incl. 4★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
+      "Milan -> Porto (Fri-Sun): €142/person (€284 for 2) incl. 4★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
     );
     expect(onShare).toHaveBeenCalledWith(
       "copied",
       expect.objectContaining({
-        text: "Milan -> Porto (Fri-Sun): €142 total incl. 4★ hotel",
+        text: "Milan -> Porto (Fri-Sun): €142/person (€284 for 2) incl. 4★ hotel",
       }),
     );
     expect(button).not.toBeDisabled();

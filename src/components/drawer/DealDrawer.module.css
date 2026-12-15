@@ -29,14 +29,22 @@
   .heroMedia {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 21 / 9;
     overflow: clip;
     border-radius: var(--radius-md);
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-hairline);
   }
 
+  @media (width >= 768px) {
+    .heroMedia {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
   .heroPhoto {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -44,6 +52,8 @@
   }
 
   .heroFallback {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     display: flex;
@@ -155,6 +165,10 @@
   }
 
   .guestModePill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
     font-size: var(--text-xs);
     font-weight: 600;
     line-height: 1.25;
@@ -205,6 +219,12 @@
     width: 100%;
     min-width: 0;
     overflow-x: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .tableWrap:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .mathTable {
@@ -312,6 +332,40 @@
     font-variant-numeric: tabular-nums;
     color: var(--ink-secondary);
     overflow-wrap: anywhere;
+  }
+
+  .jumpHotelButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--touch-target-min);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .jumpHotelButton:active {
+    transform: scale(0.99);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .jumpHotelButton:hover {
+      border-color: var(--ink-primary);
+      background-color: var(--surface-hover);
+    }
   }
 
   /* Flight Summary */
@@ -429,6 +483,15 @@
     color: var(--ink-secondary);
   }
 
+  .fareNote {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
   .missingState {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
@@ -441,6 +504,17 @@
     .trapNote,
     .legList {
       border-color: CanvasText;
+    }
+
+    .jumpHotelButton {
+      border-color: ButtonText;
+      color: ButtonText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jumpHotelButton {
+      transition: none;
     }
   }
 }

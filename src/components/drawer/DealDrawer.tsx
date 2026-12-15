@@ -3,6 +3,10 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  formatFreshnessLabel,
+  MOCK_FRESHNESS_REFERENCE_ISO,
+} from "@/components/deals/deal-sort";
 import { findAirportHubByIata } from "@/components/search/origin-search";
 import { EmptyState } from "@/components/states";
 import { Badge, Sheet } from "@/components/ui";
@@ -12,7 +16,11 @@ import {
   type BookingChecklistFooterProps,
 } from "./BookingChecklistFooter";
 import { getDealDrawerBreakdown } from "./drawer-format";
-import { HotelTierSwitcher } from "./HotelTierSwitcher";
+import {
+  recordSelectedHotelSession,
+  useSelectedHotelIdForDeal,
+} from "./hotel-selection-session";
+import { HOTEL_TIER_LABELS, HotelTierSwitcher } from "./HotelTierSwitcher";
 import {
   ShareDealButton,
   type ShareDealButtonProps,
@@ -30,6 +38,8 @@ export interface DealDrawerProps {
   onClose: () => void;
   /** Optional traveler count override; recalculates per-person hotel split dynamically */
   guests?: GuestCount;
+  /** Reference timestamp for deterministic cache-freshness display (SSR/CSR safe) */
+  referenceNow?: Date | string;
   /** Optional controlled hotel override; defaults to deal.selectedHotel and updates live via HotelTierSwitcher */
   selectedHotel?: HotelOffer;
   /** Called whenever the user picks a Budget, Value, or Upgrade hotel tier */
@@ -74,6 +84,7 @@ export function DealDrawer({
   open,
   onClose,
   guests,
+  referenceNow = MOCK_FRESHNESS_REFERENCE_ISO,
   selectedHotel,
   onSelectHotel,
   getReturnFocusElement,
@@ -88,15 +99,14 @@ export function DealDrawer({
   const costHeadingId = useId();
   const flightHeadingId = useId();
   const hotelHeadingId = useId();
+  const hotelSectionRef = useRef<HTMLElement>(null);
   const lastDealIdRef = useRef<string | null>(deal?.id ?? null);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-  const [hotelSelection, setHotelSelection] = useState<{
+  const [announcementState, setAnnouncementState] = useState<{
     dealId: string | null;
-    hotelId: string | null;
-  }>({
-    dealId: deal?.id ?? null,
-    hotelId: deal?.selectedHotel.id ?? null,
-  });
+    message: string;
+  }>({ dealId: null, message: "" });
+  const persistedHotelId = useSelectedHotelIdForDeal(deal?.id);
 
   useEffect(() => {
     if (deal?.id) {
@@ -107,11 +117,10 @@ export function DealDrawer({
   const activeHotel = (() => {
     if (!deal) return undefined;
     if (selectedHotel) return selectedHotel;
-    if (hotelSelection.dealId === deal.id && hotelSelection.hotelId) {
+    if (persistedHotelId) {
       return (
-        deal.hotels.find(
-          (candidate) => candidate.id === hotelSelection.hotelId,
-        ) ?? deal.selectedHotel
+        deal.hotels.find((candidate) => candidate.id === persistedHotelId) ??
+        deal.selectedHotel
       );
     }
     return deal.selectedHotel;
@@ -120,12 +129,35 @@ export function DealDrawer({
   const handleSelectHotel = useCallback(
     (hotel: HotelOffer) => {
       if (deal) {
-        setHotelSelection({ dealId: deal.id, hotelId: hotel.id });
+        recordSelectedHotelSession(deal.id, hotel.id);
+        const nextBreakdown = getDealDrawerBreakdown(deal, guests, hotel);
+        const nextMessage =
+          nextBreakdown.guests === 2
+            ? `${nextBreakdown.hotel.name} selected, ${nextBreakdown.totalPerPersonLabel} per person, ${nextBreakdown.totalGroupLabel} for 2.`
+            : `${nextBreakdown.hotel.name} selected, ${nextBreakdown.totalPerPersonLabel} total.`;
+        setAnnouncementState({ dealId: deal.id, message: nextMessage });
       }
       onSelectHotel?.(hotel);
     },
-    [deal, onSelectHotel],
+    [deal, guests, onSelectHotel],
   );
+
+  const handleJumpToHotels = useCallback(() => {
+    const section = hotelSectionRef.current;
+    if (!section) return;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView?.({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    const checkedRadio = section.querySelector<HTMLElement>(
+      '[role="radio"][aria-checked="true"], [role="radio"]',
+    );
+    checkedRadio?.focus({ preventScroll: true });
+  }, []);
 
   const resolveReturnFocus = useCallback(() => {
     if (getReturnFocusElement) {
@@ -173,6 +205,15 @@ export function DealDrawer({
     .filter(Boolean)
     .join(" ");
 
+  const activeHotelAnnouncement =
+    effectiveDeal && announcementState.dealId === effectiveDeal.id
+      ? announcementState.message
+      : "";
+
+  const freshnessLabel = effectiveDeal
+    ? formatFreshnessLabel(effectiveDeal.cachedAt, referenceNow)
+    : "";
+
   const resolvedHeaderActions =
     effectiveDeal && breakdown
       ? (headerActions ?? (
@@ -214,10 +255,7 @@ export function DealDrawer({
         children ?? (
           <div className={styles.stack} data-deal-drawer-id={effectiveDeal.id}>
             <p className="sr-only" aria-live="polite" aria-atomic="true">
-              {breakdown.hotel.name} selected, {breakdown.totalPerPersonLabel}{" "}
-              {breakdown.guests === 2
-                ? `per person, ${breakdown.totalGroupLabel} for 2.`
-                : "total."}
+              {activeHotelAnnouncement}
             </p>
 
             {/* City 16:10 hero photo + optional Rocco's Pick / Trap Alert badge */}
@@ -274,7 +312,15 @@ export function DealDrawer({
                     Total cost breakdown
                   </h3>
                   <span className={styles.guestModePill}>
-                    {breakdown.guests === 2 ? "2 sharing" : "1 solo"}
+                    <span>
+                      {breakdown.guests === 2 ? "2 sharing" : "1 solo"}
+                    </span>
+                    <span className={styles.metaDot} aria-hidden="true">
+                      ·
+                    </span>
+                    <time dateTime={effectiveDeal.cachedAt}>
+                      {freshnessLabel}
+                    </time>
                   </span>
                 </div>
 
@@ -295,7 +341,12 @@ export function DealDrawer({
                   </p>
                 </div>
 
-                <div className={styles.tableWrap}>
+                <div
+                  className={styles.tableWrap}
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Total cost breakdown table"
+                >
                   <table className={styles.mathTable}>
                     <caption className="sr-only">
                       {breakdown.guests === 2
@@ -347,10 +398,12 @@ export function DealDrawer({
                         <th scope="row" className={styles.rowHeader}>
                           <span className={styles.rowHeaderInner}>
                             <span className={styles.rowTitle}>
-                              {breakdown.hotelStarsLabel} hotel ·{" "}
-                              {breakdown.dates.nights} nights
+                              {breakdown.hotel.name}
                             </span>
                             <span className={styles.rowMeta}>
+                              {breakdown.hotelStarsLabel} ·{" "}
+                              {HOTEL_TIER_LABELS[breakdown.hotel.tier]} ·{" "}
+                              {breakdown.dates.nights} nights ·{" "}
                               {breakdown.hotelPerNightLabel}/night
                             </span>
                           </span>
@@ -392,6 +445,32 @@ export function DealDrawer({
                 </div>
 
                 <p className={styles.splitNote}>{breakdown.roomSplitNote}</p>
+
+                {!hotelSlot && effectiveDeal.hotels.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleJumpToHotels}
+                    className={styles.jumpHotelButton}
+                  >
+                    <span>
+                      Compare {effectiveDeal.hotels.length} hotel tiers
+                    </span>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 3.5v9" />
+                      <path d="m4.5 9 3.5 3.5L11.5 9" />
+                    </svg>
+                  </button>
+                ) : null}
               </div>
             </section>
 
@@ -461,11 +540,17 @@ export function DealDrawer({
                   </li>
                 ))}
               </ol>
+
+              <p className={styles.fareNote}>
+                Standard fare. Cabin bags and seats priced on{" "}
+                {effectiveDeal.flight.partnerName}.
+              </p>
             </section>
 
             {/* Phase 18: Top-3 Hotel Tier Switcher (Budget / Value / Upgrade) */}
             {hotelSlot ?? (
               <section
+                ref={hotelSectionRef}
                 aria-labelledby={hotelHeadingId}
                 className={[styles.section, styles.dividedSection].join(" ")}
               >

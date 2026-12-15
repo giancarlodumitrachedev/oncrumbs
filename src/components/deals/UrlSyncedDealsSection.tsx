@@ -219,6 +219,7 @@ export function UrlSyncedDealsSection({
         deal={activeDeal}
         open={isDrawerOpen}
         guests={params.guests}
+        referenceNow={effectiveReferenceNow}
         onClose={handleCloseDrawer}
       />
     </>

@@ -83,6 +83,11 @@ describe("Sheet", () => {
     const closeBtn = screen.getByRole("button", { name: "Close" });
     const applyBtn = screen.getByRole("button", { name: "Apply filters" });
 
+    // Opening focuses the dialog panel so screen readers announce the title first
+    expect(document.activeElement).toBe(dialog.firstElementChild);
+
+    // Tab from panel moves cleanly to first focusable (Close)
+    fireEvent.keyDown(dialog, { key: "Tab" });
     expect(document.activeElement).toBe(closeBtn);
 
     // Shift+Tab from first focusable wraps to last focusable

@@ -77,8 +77,11 @@ export function buildDealSharePayload({
     findAirportHubByIata(deal.originIata)?.city ?? deal.originIata;
   const windowLabel = formatShareWindow(deal.weekendWindow);
   const priceLabel = formatEur(breakdown.totalPerPersonEur);
+  const groupPriceLabel = formatEur(breakdown.totalGroupEur);
   const totalPhrase =
-    breakdown.guests === 2 ? `${priceLabel} total` : `${priceLabel} solo total`;
+    breakdown.guests === 2
+      ? `${priceLabel}/person (${groupPriceLabel} for 2)`
+      : `${priceLabel} solo total`;
 
   const url = buildDealShareUrl({
     deal,

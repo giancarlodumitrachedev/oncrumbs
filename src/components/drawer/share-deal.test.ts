@@ -82,15 +82,17 @@ describe("share-deal", () => {
     expect(portoDefault.url).toBe(
       "https://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
     );
-    expect(portoDefault.title).toBe("Milan to Porto: €142 total on OnCrumbs");
+    expect(portoDefault.title).toBe(
+      "Milan to Porto: €142/person (€284 for 2) on OnCrumbs",
+    );
     expect(portoDefault.text).toBe(
-      "Milan -> Porto (Fri-Sun): €142 total incl. 4★ hotel",
+      "Milan -> Porto (Fri-Sun): €142/person (€284 for 2) incl. 4★ hotel",
     );
     expect(portoDefault.clipboardText).toBe(
-      "Milan -> Porto (Fri-Sun): €142 total incl. 4★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
+      "Milan -> Porto (Fri-Sun): €142/person (€284 for 2) incl. 4★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
     );
 
-    // Porto switched to Budget 3★ hotel (€38 flight + €82 half-room = €120)
+    // Porto switched to Budget 3★ hotel (€38 flight + €82 half-room = €120 / €240 for 2)
     const portoBudgetHotel = PORTO_DEAL.hotels.find(
       (hotel) => hotel.tier === "budget",
     )!;
@@ -100,7 +102,7 @@ describe("share-deal", () => {
       selectedHotel: portoBudgetHotel,
     });
     expect(portoBudget.text).toBe(
-      "Milan -> Porto (Fri-Sun): €120 total incl. 3★ hotel",
+      "Milan -> Porto (Fri-Sun): €120/person (€240 for 2) incl. 3★ hotel",
     );
 
     // Solo from non-default London origin on Fri-Mon preserves from=LON & adults=1

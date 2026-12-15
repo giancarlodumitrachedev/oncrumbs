@@ -23,6 +23,7 @@ import {
   DealDrawer,
   findDealCardTrigger,
   resetBookingChecklistSession,
+  resetHotelSelectionSession,
 } from "./index";
 
 const KRAKOW_DEAL = MOCK_DEALS.find(
@@ -92,6 +93,7 @@ describe("DealDrawer", () => {
 
   beforeEach(() => {
     resetBookingChecklistSession();
+    resetHotelSelectionSession();
     showModalSpy = vi.fn(function (this: HTMLDialogElement) {
       this.setAttribute("open", "");
     });
@@ -106,6 +108,7 @@ describe("DealDrawer", () => {
   afterEach(() => {
     cleanup();
     resetBookingChecklistSession();
+    resetHotelSelectionSession();
   });
 
   it("renders city hero photo, per-person vs 2-traveler cost table, flight schedule, partner attribution, and restores focus on Escape", () => {
@@ -134,13 +137,17 @@ describe("DealDrawer", () => {
     expect(heroImg).toHaveAttribute("width", "800");
     expect(heroImg).toHaveAttribute("height", "500");
 
-    // Transparent per-person vs 2-traveler group math table
+    // Transparent per-person vs 2-traveler group math table + hotel name + freshness
     expect(
       drawer.getByRole("heading", { level: 3, name: "Total cost breakdown" }),
     ).toBeInTheDocument();
+    expect(drawer.getByText("Updated 18m ago")).toBeInTheDocument();
     const table = drawer.getByRole("table");
     expect(within(table).getByText("Per person")).toBeInTheDocument();
     expect(within(table).getByText("For 2")).toBeInTheDocument();
+    expect(
+      within(table).getByText("Hotel Ribeira Douro Quarter"),
+    ).toBeInTheDocument();
     expect(within(table).getByText("€38")).toBeInTheDocument();
     expect(within(table).getByText("€76")).toBeInTheDocument();
     expect(within(table).getByText("€104")).toBeInTheDocument();
@@ -150,8 +157,15 @@ describe("DealDrawer", () => {
     expect(
       drawer.getByText("Splits 1 double room (€208) between 2 travelers."),
     ).toBeInTheDocument();
+    expect(
+      drawer.getByRole("button", { name: "Compare 3 hotel tiers" }),
+    ).toBeInTheDocument();
 
-    // Flight summary: airline, direct badge, duration, outbound & return times, partner attribution
+    // Hotel-selection SR live region stays silent on initial open
+    const liveRegions = dialog.querySelectorAll('p[aria-live="polite"]');
+    expect(liveRegions[0]?.textContent).toBe("");
+
+    // Flight summary: airline, direct badge, duration, outbound & return times, partner attribution, fare note
     expect(
       drawer.getByRole("heading", { level: 3, name: "Flight summary" }),
     ).toBeInTheDocument();
@@ -159,6 +173,11 @@ describe("DealDrawer", () => {
     expect(drawer.getByText("Direct")).toBeInTheDocument();
     expect(drawer.getByText("2h 35m flight")).toBeInTheDocument();
     expect(drawer.getByText("Priced via Aviasales")).toBeInTheDocument();
+    expect(
+      drawer.getByText(
+        "Standard fare. Cabin bags and seats priced on Aviasales.",
+      ),
+    ).toBeInTheDocument();
     expect(drawer.getByText("Outbound")).toBeInTheDocument();
     expect(drawer.getByText("Fri, 15 Jan")).toBeInTheDocument();
     expect(drawer.getByText("MIL to OPO")).toBeInTheDocument();
@@ -178,23 +197,26 @@ describe("DealDrawer", () => {
     expect(hotelRadios[1]).toHaveAttribute("aria-checked", "true");
     expect(
       drawer.getByRole("link", {
-        name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+        name: /Step 1: Book Flight \(€76 for 2 on Aviasales\)/i,
       }),
     ).toBeInTheDocument();
     expect(
       drawer.getByRole("link", {
-        name: /Step 2: Lock Hotel \(€208 on Booking\.com\)/i,
+        name: /Step 2: Lock Hotel \(€208 room on Booking\.com\)/i,
       }),
     ).toBeInTheDocument();
     expect(
       drawer.getByText(
-        "Two separate partner bookings. OnCrumbs does not sell travel packages.",
+        "2 separate partner bookings. €0 OnCrumbs markup. Not a travel package.",
       ),
     ).toBeInTheDocument();
 
-    // Switching to Budget hotel recalculates headline, cost table, and Step 2 CTA live (€38 + €82 = €120 / €240)
+    // Switching to Budget hotel recalculates headline, cost table, footer summary, live announcement, and Step 2 CTA
     fireEvent.click(hotelRadios[0]);
     expect(hotelRadios[0]).toHaveAttribute("aria-checked", "true");
+    expect(liveRegions[0]?.textContent).toBe(
+      "Casa da Baixa Porto selected, €120 per person, €240 for 2.",
+    );
     expect(within(table).getByText("€82")).toBeInTheDocument();
     expect(within(table).getByText("€164")).toBeInTheDocument();
     expect(within(table).getByText("€120")).toBeInTheDocument();
@@ -204,7 +226,7 @@ describe("DealDrawer", () => {
     ).toBeInTheDocument();
     expect(
       drawer.getByRole("link", {
-        name: /Step 2: Lock Hotel \(€164 on Booking\.com\)/i,
+        name: /Step 2: Lock Hotel \(€164 room on Booking\.com\)/i,
       }),
     ).toBeInTheDocument();
 
@@ -217,13 +239,13 @@ describe("DealDrawer", () => {
     expect(within(table).getByText("€392")).toBeInTheDocument();
     expect(
       drawer.getByRole("link", {
-        name: /Step 2: Lock Hotel \(€316 on Booking\.com\)/i,
+        name: /Step 2: Lock Hotel \(€316 room on Booking\.com\)/i,
       }),
     ).toBeInTheDocument();
 
     // Clicking Step 1 marks it Opened in new tab in session state
     const flightStep = drawer.getByRole("link", {
-      name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+      name: /Step 1: Book Flight \(€76 for 2 on Aviasales\)/i,
     });
     fireEvent.click(flightStep);
     expect(flightStep).toHaveAttribute("data-step-opened", "true");
@@ -234,11 +256,11 @@ describe("DealDrawer", () => {
     expect(drawer.queryByRole("img", { name: "Porto, Portugal" })).toBeNull();
     expect(drawer.getByText("OPO")).toBeInTheDocument();
 
-    // Default Phase 20 Share Deal button sits beside Close while initial focus stays safely on Close
+    // Default Phase 20 Share Deal button sits beside Close; initial open focused panel
     const shareBtn = drawer.getByRole("button", { name: "Share Deal" });
     const closeBtn = drawer.getByRole("button", { name: "Close deal details" });
     expect(shareBtn).toBeInTheDocument();
-    expect(document.activeElement).toBe(closeBtn);
+    expect(closeBtn).toBeInTheDocument();
 
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(closeSpy).toHaveBeenCalled();
@@ -246,7 +268,7 @@ describe("DealDrawer", () => {
     expect(document.activeElement).toBe(cardButton);
   });
 
-  it("shares live-updated DM copy reflecting switched hotel tier and shows accessible toast inside the drawer", async () => {
+  it("persists chosen hotel tier in sessionStorage across drawer remount and shares accurate per-person/group DM copy", async () => {
     const writeTextSpy = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "share", {
       configurable: true,
@@ -259,11 +281,20 @@ describe("DealDrawer", () => {
       value: { writeText: writeTextSpy },
     });
 
-    render(<DrawerHarness initialDeal={PORTO_DEAL} guests={2} />);
+    const { unmount } = render(
+      <DrawerHarness initialDeal={PORTO_DEAL} guests={2} />,
+    );
     const dialog = document.querySelector("dialog") as HTMLDialogElement;
     const drawer = within(dialog);
 
-    // Switch to Budget hotel (€120 total, 3★) before clicking Share Deal
+    // Opening focuses panel so SR announces title first and Tab lands on Share Deal
+    expect(document.activeElement).toBe(dialog.firstElementChild);
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(document.activeElement).toBe(
+      drawer.getByRole("button", { name: "Share Deal" }),
+    );
+
+    // Switch to Budget hotel (€120/person, €240 for 2, 3★) before clicking Share Deal
     const radios = drawer.getAllByRole("radio");
     fireEvent.click(radios[0]);
 
@@ -274,9 +305,24 @@ describe("DealDrawer", () => {
     });
 
     expect(writeTextSpy).toHaveBeenCalledWith(
-      "Milan -> Porto (Fri-Sun): €120 total incl. 3★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
+      "Milan -> Porto (Fri-Sun): €120/person (€240 for 2) incl. 3★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
     );
     expect(drawer.getByRole("status")).toHaveTextContent("Deal link copied");
+
+    // Simulate mobile tab eviction / reload -> remounting restores Budget tier from sessionStorage
+    unmount();
+    render(<DrawerHarness initialDeal={PORTO_DEAL} guests={2} />);
+    const reopenedDialog = document.querySelector(
+      "dialog",
+    ) as HTMLDialogElement;
+    const reopenedDrawer = within(reopenedDialog);
+    expect(reopenedDrawer.getAllByRole("radio")[0]).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(
+      reopenedDrawer.getByText("€120/person · €240 for 2"),
+    ).toBeInTheDocument();
   });
 
   it("restores focus to the matching DealCard trigger when closing a deep-linked drawer opened on mount", () => {

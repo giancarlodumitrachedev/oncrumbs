@@ -1,6 +1,8 @@
 @layer components {
+  /* position: static lets .toast anchor directly to Sheet .header's bottom edge
+     so it never collides with wrapped city/date lines at any viewport height */
   .wrap {
-    position: relative;
+    position: static;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
@@ -47,6 +49,16 @@
     flex-shrink: 0;
   }
 
+  /* Keep the Share glyph below 420px so it never reads as an ambiguous [✓] [X] pair */
+  .checkIconWideOnly {
+    display: none;
+  }
+
+  .toastIcon {
+    width: 14px;
+    height: 14px;
+  }
+
   /* Visually hidden below 420px so compact 360px & 200% zoom headers keep generous room for the city title */
   .label {
     position: absolute;
@@ -64,10 +76,13 @@
   .toast {
     position: absolute;
     top: calc(100% + var(--space-2));
-    right: 0;
+    right: var(--space-4);
     z-index: var(--z-toast);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     width: max-content;
-    max-width: min(260px, calc(100dvw - 88px));
+    max-width: min(260px, calc(100% - var(--space-8)));
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
     background-color: var(--ink-primary);
@@ -105,6 +120,14 @@
       padding-inline: var(--space-3);
     }
 
+    .shareIconHiddenWide {
+      display: none;
+    }
+
+    .checkIconWideOnly {
+      display: block;
+    }
+
     .label {
       position: static;
       width: auto;
@@ -112,6 +135,12 @@
       margin: 0;
       overflow: visible;
       clip-path: none;
+    }
+  }
+
+  @media (width >= 768px) {
+    .toast {
+      right: var(--space-6);
     }
   }
 

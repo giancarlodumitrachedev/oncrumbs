@@ -22,6 +22,11 @@ export {
   type FormattedFlightLeg,
 } from "./drawer-format";
 export {
+  recordSelectedHotelSession,
+  resetHotelSelectionSession,
+  useSelectedHotelIdForDeal,
+} from "./hotel-selection-session";
+export {
   ShareDealButton,
   type ShareDealButtonProps,
 } from "./ShareDealButton";

@@ -190,8 +190,24 @@ export function BookingChecklistFooter({
 
   const flightPayableEur = Math.round(flight.priceEur * guests * 100) / 100;
   const hotelPayableEur = Math.round(hotel.priceTotalEur * 100) / 100;
+  const combinedGroupEur =
+    Math.round((flightPayableEur + hotelPayableEur) * 100) / 100;
+  const combinedPerPersonEur =
+    Math.round((combinedGroupEur / guests) * 100) / 100;
   const flightPriceLabel = formatEur(flightPayableEur);
   const hotelPriceLabel = formatEur(hotelPayableEur);
+  const combinedPerPersonLabel = formatEur(combinedPerPersonEur);
+  const combinedGroupLabel = formatEur(combinedGroupEur);
+
+  const flightActionLabel =
+    guests === 2
+      ? `Step 1: Book Flight (${flightPriceLabel} for 2 on ${flight.partnerName})`
+      : `Step 1: Book Flight (${flightPriceLabel} on ${flight.partnerName})`;
+  const hotelActionLabel = `Step 2: Lock Hotel (${hotelPriceLabel} room on ${hotel.partnerName})`;
+  const combinedSummaryValue =
+    guests === 2
+      ? `${combinedPerPersonLabel}/person · ${combinedGroupLabel} for 2`
+      : `${combinedPerPersonLabel} total`;
 
   const handleFlightClick = useCallback(() => {
     recordStepOpened("flight", flight.id);
@@ -224,6 +240,13 @@ export function BookingChecklistFooter({
         {announcement}
       </p>
 
+      <div className={styles.summaryRow} data-footer-total="true">
+        <span className={styles.summaryLabel}>Combined total</span>
+        <data value={combinedPerPersonEur} className={styles.summaryValue}>
+          {combinedSummaryValue}
+        </data>
+      </div>
+
       <div className={styles.steps}>
         <a
           href={flightHref ?? flight.affiliateUrl}
@@ -236,7 +259,13 @@ export function BookingChecklistFooter({
         >
           <span className={styles.stepCopy}>
             <span className={styles.stepLabel}>
-              Step 1: Book Flight ({flightPriceLabel} on {flight.partnerName})
+              {flightActionLabel}
+              {!flightOpened ? (
+                <>
+                  {" "}
+                  <span className="sr-only">(opens in new tab)</span>
+                </>
+              ) : null}
             </span>
             {flightOpened ? (
               <span className={styles.openedStatus}>Opened in new tab</span>
@@ -256,7 +285,13 @@ export function BookingChecklistFooter({
         >
           <span className={styles.stepCopy}>
             <span className={styles.stepLabel}>
-              Step 2: Lock Hotel ({hotelPriceLabel} on {hotel.partnerName})
+              {hotelActionLabel}
+              {!hotelOpened ? (
+                <>
+                  {" "}
+                  <span className="sr-only">(opens in new tab)</span>
+                </>
+              ) : null}
             </span>
             {hotelOpened ? (
               <span className={styles.openedStatus}>Opened in new tab</span>
@@ -267,7 +302,7 @@ export function BookingChecklistFooter({
       </div>
 
       <p className={styles.euNote}>
-        Two separate partner bookings. OnCrumbs does not sell travel packages.
+        2 separate partner bookings. €0 OnCrumbs markup. Not a travel package.
       </p>
     </div>
   );

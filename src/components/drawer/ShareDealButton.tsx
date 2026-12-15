@@ -15,7 +15,7 @@ const TOAST_ERROR_DURATION_MS = 3500;
 
 type FeedbackState = "idle" | "copied" | "shared" | "failed";
 
-function ShareIcon() {
+function ShareIcon({ className }: { className?: string }) {
   return (
     <svg
       width="16"
@@ -27,7 +27,7 @@ function ShareIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={styles.icon}
+      className={[styles.icon, className ?? ""].filter(Boolean).join(" ")}
     >
       <path d="M12 3v12" />
       <path d="m7 8 5-5 5 5" />
@@ -36,7 +36,7 @@ function ShareIcon() {
   );
 }
 
-function CheckIcon() {
+function CheckIcon({ className }: { className?: string }) {
   return (
     <svg
       width="16"
@@ -48,7 +48,7 @@ function CheckIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={styles.icon}
+      className={[styles.icon, className ?? ""].filter(Boolean).join(" ")}
     >
       <path d="m5 13 4 4L19 7" />
     </svg>
@@ -155,7 +155,10 @@ export function ShareDealButton({
           .filter(Boolean)
           .join(" ")}
       >
-        {isSuccess ? <CheckIcon /> : <ShareIcon />}
+        <ShareIcon
+          className={isSuccess ? styles.shareIconHiddenWide : undefined}
+        />
+        {isSuccess ? <CheckIcon className={styles.checkIconWideOnly} /> : null}
         <span className={styles.label}>Share Deal</span>
       </button>
 
@@ -174,7 +177,8 @@ export function ShareDealButton({
           .filter(Boolean)
           .join(" ")}
       >
-        {toastMessage}
+        {isSuccess ? <CheckIcon className={styles.toastIcon} /> : null}
+        <span>{toastMessage}</span>
       </span>
     </span>
   );

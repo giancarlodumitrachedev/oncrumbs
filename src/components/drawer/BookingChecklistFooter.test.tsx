@@ -54,12 +54,13 @@ describe("BookingChecklistFooter", () => {
     );
 
     const step1 = screen.getByRole("link", {
-      name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+      name: /Step 1: Book Flight \(€76 for 2 on Aviasales\) \(opens in new tab\)/i,
     });
     const step2 = screen.getByRole("link", {
-      name: /Step 2: Lock Hotel \(€208 on Booking\.com\)/i,
+      name: /Step 2: Lock Hotel \(€208 room on Booking\.com\) \(opens in new tab\)/i,
     });
 
+    expect(screen.getByText("€142/person · €284 for 2")).toBeInTheDocument();
     expect(step1).toHaveAttribute("href", PORTO_DEAL.flight.affiliateUrl);
     expect(step1).toHaveAttribute("target", "_blank");
     expect(step1).toHaveAttribute("rel", "noopener noreferrer sponsored");
@@ -72,7 +73,7 @@ describe("BookingChecklistFooter", () => {
 
     expect(
       screen.getByText(
-        "Two separate partner bookings. OnCrumbs does not sell travel packages.",
+        "2 separate partner bookings. €0 OnCrumbs markup. Not a travel package.",
       ),
     ).toBeInTheDocument();
 
@@ -84,9 +85,10 @@ describe("BookingChecklistFooter", () => {
         guests={1}
       />,
     );
+    expect(screen.getByText("€246 total")).toBeInTheDocument();
     expect(
       screen.getByRole("link", {
-        name: /Step 1: Book Flight \(€38 on Aviasales\)/i,
+        name: /Step 1: Book Flight \(€38 on Aviasales\) \(opens in new tab\)/i,
       }),
     ).toBeInTheDocument();
   });
@@ -103,7 +105,7 @@ describe("BookingChecklistFooter", () => {
     );
 
     const step1 = screen.getByRole("link", {
-      name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+      name: /Step 1: Book Flight \(€76 for 2 on Aviasales\)/i,
     });
     fireEvent.click(step1);
 
@@ -115,7 +117,7 @@ describe("BookingChecklistFooter", () => {
     expect(onStepOpened).toHaveBeenCalledWith("flight", PORTO_DEAL.flight.id);
 
     const step2 = screen.getByRole("link", {
-      name: /Step 2: Lock Hotel \(€208 on Booking\.com\)/i,
+      name: /Step 2: Lock Hotel \(€208 room on Booking\.com\)/i,
     });
     fireEvent.click(step2);
     expect(step2).toHaveAttribute("data-step-opened", "true");
@@ -147,14 +149,15 @@ describe("BookingChecklistFooter", () => {
     );
     expect(
       screen.getByRole("link", {
-        name: /Step 1: Book Flight \(€76 on Aviasales\)/i,
+        name: /Step 1: Book Flight \(€76 for 2 on Aviasales\)/i,
       }),
     ).toHaveAttribute("data-step-opened", "true");
     expect(
       screen.getByRole("link", {
-        name: /Step 2: Lock Hotel \(€164 on Booking\.com\)/i,
+        name: /Step 2: Lock Hotel \(€164 room on Booking\.com\)/i,
       }),
     ).toHaveAttribute("data-step-opened", "false");
+    expect(screen.getByText("€120/person · €240 for 2")).toBeInTheDocument();
   });
 
   it("contains zero banned AI-slop words or em/en dashes", () => {
