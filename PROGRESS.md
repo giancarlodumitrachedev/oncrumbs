@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 28 / 55
-- **Next Phase:** Phase 29
+- **Current Phase Completed:** 29 / 55
+- **Next Phase:** Phase 30
 - **Active Chat Block:** Chat 6 in progress (Phases 26–30: Travelpayouts Flight API Pipeline)
 - **Repo Map Status:** Refreshed before Chat 6; refresh again (`npx codesight --wiki`) after Phase 30 before Chat 7.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 29: Travelpayouts Affiliate Deep-Link Builder (`sub_id` Ready)
+- **Files touched:** Created `src/lib/affiliate/flight-links.ts` and `src/lib/affiliate/flight-links.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (49 files / 239 tests passed — 10 new tests verifying `sub_id` sanitization/truncation, `DDMM` route formatting, `tp.media/r` vs direct `marker.sub_id` encoding, open-redirect/traversal blocking, env factory, and click-time `injectSubIdIntoFlightLink`), `npm run build` (0 — `/` stays statically prerendered), and `npx impeccable detect src/` (0 anti-patterns across 155 files).
+- **Design & Copy check:** Pure backend affiliate URL utility with 0 UI/CSS changes and 0 new end-user UI strings (unchanged static UI verified in Chat 6 at `360×800` & `1440×900` with Direction D tokens `#FFFFFF`/`#F3F1EE`/`#2D1B3D`/`#564D5E`/`#B8F527`, `tabular-nums`, and zero horizontal overflow; internal error messages contain 0 banned words from `COPY_RULES.md` and strictly target independent flight partner Aviasales/Travelpayouts).
+- **Decisions/gotchas:** Verified official Travelpayouts SubID & Aviasales deep-link rules via Context7 (`203955653`, `25289759198226`): enforced `DDMM` Aviasales route date tokens (`1501` for Jan 15, matching official `/search/MAD2807BCN26081`), restricted `sub_id` strictly to lowercase `[a-z0-9_]` with diacritic stripping and safe length truncation, automatically wrapped in `https://tp.media/r?marker=...&trs=...&p=4114&u=...&sub_id=...` when `TRAVELPAYOUTS_TRS` is configured (falling back cleanly to direct `https://www.aviasales.com/search/...&currency=EUR&marker={marker}.{sub_id}`), stripped untrusted auth/marker query params from upstream `searchLinkPath`, and added host + nested `u` allowlist verification in `injectSubIdIntoFlightLink` for Phase 42 `/api/out/flight`.
+- **Next:** Commit Phase 29 and begin Phase 30 (`POST`/`GET /api/cron/sync-flights` `CRON_SECRET`-protected Travelpayouts ingestion worker).
 
 ### Phase 28: Flight Normalizer & Weekend Window Matcher
 - **Files touched:** Created `src/lib/flights/normalize.ts` and `src/lib/flights/normalize.test.ts`.
