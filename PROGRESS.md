@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 21 / 55
-- **Next Phase:** Phase 22
+- **Current Phase Completed:** 22 / 55
+- **Next Phase:** Phase 23
 - **Active Chat Block:** Chat 5 in progress (Phases 21–25: Database, Redis Cache & Scoring Engine)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` refreshed before Chat 5; refresh again before Chat 6 (Phase 26).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 22: Redis Cache Layer & Stale-While-Revalidate Utility
+- **Files touched:** Added `@upstash/redis` and `ioredis` in `package.json`/`package-lock.json`; created `src/lib/cache.ts` and `src/lib/cache.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (41 files / 171 tests passed — 10 new cache tests), `npm run build` (0 — `/` stays statically prerendered without `REDIS_URL`), and `npx impeccable detect src/` (0 anti-patterns across 139 files; note pre-existing unstaged `src/components/ui/Sheet.module.css` outside Phase 22 has 1 stylelint whitespace error, untouched).
+- **Design & Browser check (`360px` & `1440px`):** No UI/CSS files or visible copy added; verified live `/` via Chrome DevTools subagent at `360x800` & `1440x900` (`hasHorizontalOverflow: false`, container widths `<= 360px` / `<= 1425px`, Direction D tokens `#fff`/`#f3f1ee`/`#2d1b3d`/`#564d5e`/`#b8f527` and `tabular-nums` intact, 0 uncaught JS errors; only expected `/how-it-works` `<Link>` prefetch 404 deferred to Phase 43).
+- **Decisions/gotchas:** Unified Upstash REST (`automaticDeserialization: false`), `ioredis` (`redis://`/`rediss://` with `lazyConnect: true`, `maxRetriesPerRequest: 1`, error-listener guard), and bounded LRU/TTL `MemoryCacheBackend` behind a single `string | null` wire contract and versioned `CacheEnvelope<T>` (`cachedAt`, `freshUntil`, `expiresAt`); added deterministic key builders (`deals:{origin}:{weekend}:{guests}`, `traps:*`, `verify:*`, `cron:freshness:*`), per-key miss & SWR revalidation coalescing, error-handled `revalidationPromise`, and graceful fallback to `fetcher` on backend read/write errors.
+- **Next:** Commit Phase 22 and begin Phase 23 (European Hubs & Destinations Seed Pipeline — `src/db/seed.ts` + `db:seed`).
 
 ### Phase 21: PostgreSQL + Drizzle ORM Schema & Migrations
 - **Files touched:** Created `drizzle.config.ts`, `src/db/schema.ts`, `src/db/index.ts`, `src/db/schema.test.ts`, `src/db/index.test.ts`, and initial SQL migration `drizzle/0000_init_schema.sql` (+ `drizzle/meta/_journal.json`, `drizzle/meta/0000_snapshot.json`); updated `package.json` (`db:generate`, `db:migrate`, `db:push`, `db:studio` alongside `drizzle-orm`, `pg`, `@types/pg`, `drizzle-kit`, `dotenv`).
