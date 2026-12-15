@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 29 / 55
-- **Next Phase:** Phase 30
-- **Active Chat Block:** Chat 6 in progress (Phases 26–30: Travelpayouts Flight API Pipeline)
-- **Repo Map Status:** Refreshed before Chat 6; refresh again (`npx codesight --wiki`) after Phase 30 before Chat 7.
+- **Current Phase Completed:** 30 / 55
+- **Next Phase:** Phase 31
+- **Active Chat Block:** Chat 6 complete (Phases 26–30: Travelpayouts Flight API Pipeline) — ready for fresh Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
+- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 30 before starting Chat 7.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 30: Flight Sync Cron Endpoint (`/api/cron/sync-flights`)
+- **Files touched:** Created `src/lib/cron/auth.ts`, `src/lib/flights/sync-worker.ts`, `src/app/api/cron/sync-flights/route.ts`, and `src/app/api/cron/sync-flights/route.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (50 files / 244 tests passed — 5 new integration tests covering header-only `CRON_SECRET` auth, query param validation, full Travelpayouts fixture -> normalizer -> `tp.media/r` affiliate link -> `cached_flights` upsert -> Redis freshness flow, `207` partial vs `502` all-failed hub isolation, batch slicing, and Drizzle upsert SQL), `npm run build` (0 — registered `ƒ /api/cron/sync-flights` while `/` stays statically prerendered `○`), and `npx impeccable detect src/` (0 anti-patterns across 159 files).
+- **Design & Copy check:** Pure backend cron worker & API route with 0 UI/CSS changes and 0 new end-user UI strings (unchanged static UI verified in Chat 6 at `360×800` & `1440×900` with Direction D tokens `#FFFFFF`/`#F3F1EE`/`#2D1B3D`/`#564D5E`/`#B8F527`, `tabular-nums`, and zero horizontal overflow; internal API JSON errors contain 0 banned words from `COPY_RULES.md`).
+- **Decisions/gotchas:** Verified `CRON_SECRET` via SHA-256 + `crypto.timingSafeEqual` from headers only (`Authorization: Bearer` / `X-Cron-Secret`, rejecting query-string secrets); queried Travelpayouts by distinct departure `YYYY-MM` months across the 6-weekend horizon (`~2` API calls per hub) with bounded concurrency (`default 3`, max `5`), per-hub error isolation (`200` ok / `207` partial / `502` failed), and `ON CONFLICT (origin_iata, dest_iata, weekend_window, depart_date) DO UPDATE` preserving primary-key `id` so `weekend_deals.flight_id` FKs stay intact; recorded `cron:freshness:flights` in cache only when `hubsSucceeded > 0` and logged structured JSON metrics without secrets.
+- **Next:** Commit Phase 30, run `npx codesight --wiki`, and start fresh Chat 7 at Phase 31 (`src/lib/providers/hotels.ts` Hotel API Client Adapter).
 
 ### Phase 29: Travelpayouts Affiliate Deep-Link Builder (`sub_id` Ready)
 - **Files touched:** Created `src/lib/affiliate/flight-links.ts` and `src/lib/affiliate/flight-links.test.ts`.
