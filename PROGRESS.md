@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 23 / 55
-- **Next Phase:** Phase 24
+- **Current Phase Completed:** 24 / 55
+- **Next Phase:** Phase 25
 - **Active Chat Block:** Chat 5 in progress (Phases 21–25: Database, Redis Cache & Scoring Engine)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` refreshed before Chat 5; refresh again before Chat 6 (Phase 26).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 24: Total-Cost Value Score Engine & Unit Tests
+- **Files touched:** Created `src/lib/scoring.ts` and `src/lib/scoring.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (43 files / 187 tests passed — 12 new scoring tests verifying totals, quality floor boundaries, SPEC formula, tie-breakers, and 100% numeric + `isRoccosPick` parity with all 12 `MOCK_DEALS`), `npm run build` (0 — `/` stays statically prerendered), and `npx impeccable detect src/` (0 anti-patterns across 143 files).
+- **Design & Copy check:** Pure backend scoring module — 0 UI/CSS files or visible copy added (0 violations of `DESIGN_RULES.md` or `COPY_RULES.md`; unchanged static UI bundle verified at `360x800` & `1440x900` with Direction D tokens `#fff`/`#f3f1ee`/`#2d1b3d`/`#564d5e`/`#b8f527`, `tabular-nums`, and `hasOverflow: false`).
+- **Decisions/gotchas:** Locked `DEFAULT_SCORING_CONFIG` strictly to `SPEC.md` (`Score = TotalPerPersonEur + (stops > 0 ? 45 : 0) + (distanceKm > 3 ? (distanceKm - 3) * 8 : 0) - (rating >= 8.5 ? 10 : 0)`) with configurable `directFlightBonusEur` (default `0`, so direct flights keep their €45 advantage over layovers without drifting from `MOCK_DEALS`), strict `>= 7.5/10` & `<= 5 km` quality floor (`extremeBudget` bypass), and immutable `selectRoccosPickId` / `applyRoccosPick` / `applyRoccosPickByOrigin` that auto-exclude hotel traps and below-floor stays.
+- **Next:** Commit Phase 24 and begin Phase 25 (`src/lib/traps.ts` Automated Trap Detection Engine & unit tests).
 
 ### Phase 23: European Hubs & Destinations Seed Pipeline
 - **Files touched:** Created `src/db/seed.ts` and `src/db/seed.test.ts`; updated `package.json` (`devDependencies.tsx` + `"db:seed": "tsx src/db/seed.ts"`) and `package-lock.json`.
