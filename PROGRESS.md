@@ -1,12 +1,33 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 25 / 55
-- **Next Phase:** Phase 26
-- **Active Chat Block:** Chat 5 complete (Phases 21–25) — ready for fresh Chat 6 (Phases 26–30: Travelpayouts Flight API Pipeline)
-- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 25 before starting Chat 6.
+- **Current Phase Completed:** 28 / 55
+- **Next Phase:** Phase 29
+- **Active Chat Block:** Chat 6 in progress (Phases 26–30: Travelpayouts Flight API Pipeline)
+- **Repo Map Status:** Refreshed before Chat 6; refresh again (`npx codesight --wiki`) after Phase 30 before Chat 7.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 28: Flight Normalizer & Weekend Window Matcher
+- **Files touched:** Created `src/lib/flights/normalize.ts` and `src/lib/flights/normalize.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (48 files / 229 tests passed — 6 new normalizer tests verifying 18-slot 6-weekend parity with `weekends.ts`, airport wall-clock date extraction without UTC drift, `FlightOfferSchema` + `toCachedFlightRow` output, extreme layover/stop/expiry/one-way rejection, SPEC-ranked route deduplication, IATA alias mapping, and protocol-relative URL protection), `npm run build` (0 — `/` stays statically prerendered), and `npx impeccable detect src/` (0 anti-patterns across 153 files).
+- **Design & Copy check:** Pure backend flight normalization module with 0 UI/CSS changes and 0 new UI prose strings (unchanged static UI verified in Chat 6 at `360×800` & `1440×900` with Direction D tokens `#FFFFFF`/`#F3F1EE`/`#2D1B3D`/`#564D5E`/`#B8F527`, `tabular-nums`, and zero horizontal overflow; carrier/partner display names and internal error messages contain 0 banned words from `COPY_RULES.md`).
+- **Decisions/gotchas:** Reused `getNextBookableWeekends` from `src/components/search/weekends.ts` so backend 6-weekend slots stay 100% locked to the frontend `WeekendPicker`; extracted airport local calendar dates directly from ISO prefixes to prevent UTC midnight date shifts; included `weekendWindow` in deterministic `FlightOffer.id` (`flt-{origin}-{dest}-{departDate}-{window}`) so `fri-sun` and `fri-mon` sharing the same Friday never collide on `cached_flights.id`; ranked duplicate route/window fares by `priceEur + (stops > 0 ? 45 : 0)` (matching `scoring.ts`) so cheap 1-stop fares never evict better-value direct flights; guarded `buildFallbackAviasalesUrl` against protocol-relative `//host` redirects.
+- **Next:** Commit Phase 28 and begin Phase 29 (`src/lib/affiliate/flight-links.ts` Travelpayouts affiliate deep-link builder with `sub_id` tracking).
+
+### Phase 27: Travelpayouts Data API Client Adapter
+- **Files touched:** Created `src/lib/providers/travelpayouts.ts` and `src/lib/providers/travelpayouts.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (47 files / 223 tests passed — 7 new adapter tests covering `prices_for_dates`, `grouped_prices`, `get_latest_prices`, `X-Access-Token` header auth, forced EUR checks, `success: false` & currency mismatch rejection, discriminated-union Zod schema errors, upfront param guards, and 429 retry/env construction), `npm run build` (0 — `/` stays statically prerendered), and `npx impeccable detect src/` (0 anti-patterns across 151 files).
+- **Design & Copy check:** Pure backend provider adapter with 0 UI/CSS changes and 0 new end-user UI strings (unchanged static UI verified in Chat 6 at `360×800` & `1440×900` with Direction D tokens `#FFFFFF`/`#F3F1EE`/`#2D1B3D`/`#564D5E`/`#B8F527`, `tabular-nums`, and zero horizontal overflow; internal error messages contain 0 banned words from `COPY_RULES.md`).
+- **Decisions/gotchas:** Verified official Aviasales Data API v3 contracts via Context7 (`203956163-Aviasales-Data-API`): passed auth exclusively via `X-Access-Token` header (never query string), defaulted `one_way=false` (avoiding Travelpayouts' default one-way `true` trap), forced `currency=eur` with explicit response currency guard, used Zod v4 `z.discriminatedUnion("success", ...)` for pinpoint field error paths, handled Travelpayouts wire quirks (`flight_number` string/int, `grouped_prices` empty `[]` -> `{}`, `get_latest_prices` `distance: -1` & numeric `actual: 1|0`), and wired `createTravelpayoutsClientFromEnv` to `src/lib/env.ts` + `src/lib/http.ts`.
+- **Next:** Commit Phase 27 and begin Phase 28 (`src/lib/flights/normalize.ts` weekend window matcher & `FlightOffer` normalizer).
+
+### Phase 26: Zod Environment Validation & Resilient HTTP Client
+- **Files touched:** Created `src/lib/env.ts`, `src/lib/env.test.ts`, `src/lib/http.ts`, `src/lib/http.test.ts`, and `.env.example`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (46 files / 216 tests passed — 8 new env tests including `.env.example` schema parity & secret-redaction checks + 13 new HTTP tests covering 429 `Retry-After`, 5xx/network retries, `AbortController` request & body timeouts, caller aborts, non-idempotent POST guard, JSON/Zod errors, and `createHttpClient`), `npm run build` (0 — `/` stays statically prerendered without env vars), and `npx impeccable detect src/` (0 anti-patterns across 149 files).
+- **Design & Browser check (`360px` & `1440px`):** Pure backend/config phase with 0 UI/CSS changes and 0 new end-user UI strings; live Chrome check on `next start` confirmed Direction D tokens (`#FFFFFF`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527`), `tabular-nums` (`48/48` deal card figures, `4/4` Trap Alert, `6/6` metadata), zero horizontal overflow (`<= 360px` mobile / `<= 1425px` desktop), Lighthouse 100/100/100 (A11y/BP/SEO), and 0 uncaught JS errors (only expected `/how-it-works` prefetch 404 deferred to Phase 43).
+- **Decisions/gotchas:** Normalized blank `.env` values to `undefined` and used `z.url`-style protocol/hostname checks instead of `z.httpUrl()` so `http://localhost:3000` passes cleanly; kept `getPublicEnv()` dot-accessed for Next.js 16 static inlining and added browser-runtime guard + zero-secret-leakage `EnvValidationError` + `getSafeEnvSummary()`; made `fetchJson` enforce per-attempt `AbortController` timeouts across both headers and body streaming, redact sensitive query params/userinfo in `HttpError` URLs, preserve `/v3.0` base URL prefixes in `buildRequestUrl`, and gate `POST` retries behind `retryNonIdempotent: true`.
+- **Next:** Commit Phase 26 and begin Phase 27 (`src/lib/providers/travelpayouts.ts` Travelpayouts Data API adapter with Zod parsing).
 
 ### Phase 25: Automated Trap Detection Engine & Content Feed Logic
 - **Files touched:** Created `src/lib/traps.ts` and `src/lib/traps.test.ts`.
