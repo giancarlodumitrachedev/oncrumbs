@@ -49,12 +49,15 @@
   }
 
   .header {
+    position: relative;
+    z-index: var(--z-sticky);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-3);
     padding: var(--space-4);
-    border-bottom: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-strong);
+    background-color: var(--surface-canvas);
     flex-shrink: 0;
   }
 
@@ -92,10 +95,12 @@
   .closeButton {
     padding-inline: 0;
     width: var(--touch-target-min);
-    border-color: var(--border-hairline);
+    border-color: var(--border-control);
   }
 
   .body {
+    position: relative;
+    z-index: var(--z-base);
     flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;

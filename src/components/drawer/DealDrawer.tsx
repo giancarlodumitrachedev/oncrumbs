@@ -13,6 +13,10 @@ import {
 } from "./BookingChecklistFooter";
 import { getDealDrawerBreakdown } from "./drawer-format";
 import { HotelTierSwitcher } from "./HotelTierSwitcher";
+import {
+  ShareDealButton,
+  type ShareDealButtonProps,
+} from "./ShareDealButton";
 import styles from "./DealDrawer.module.css";
 
 const DRAWER_HERO_SIZES = "(max-width: 767px) calc(100vw - 32px), 432px";
@@ -32,8 +36,10 @@ export interface DealDrawerProps {
   onSelectHotel?: (hotel: HotelOffer) => void;
   /** Optional fallback focus resolver on close (defaults to the matching DealCard trigger) */
   getReturnFocusElement?: () => HTMLElement | null;
-  /** Optional header controls placed next to the close button (Phase 20 Share Deal) */
+  /** Optional header controls overriding the default Phase 20 Share Deal button */
   headerActions?: ReactNode;
+  /** Optional callback fired after Share Deal succeeds, copies, cancels, or fails */
+  onShareDeal?: ShareDealButtonProps["onShare"];
   /** Optional custom slot overriding the default HotelTierSwitcher section */
   hotelSlot?: ReactNode;
   /** Optional pinned footer override (defaults to Phase 19 BookingChecklistFooter) */
@@ -72,6 +78,7 @@ export function DealDrawer({
   onSelectHotel,
   getReturnFocusElement,
   headerActions,
+  onShareDeal,
   hotelSlot,
   footer,
   onBookingStepOpened,
@@ -151,9 +158,6 @@ export function DealDrawer({
           {originCity} ({effectiveDeal.originIata}) to{" "}
           {effectiveDeal.destCity.name} ({effectiveDeal.destCity.iata})
         </span>
-        <span className={styles.metaSep} aria-hidden="true">
-          ·
-        </span>
         <time dateTime={effectiveDeal.departDate}>
           {breakdown.dates.windowLabel}, {breakdown.dates.rangeLabel}
         </time>
@@ -168,6 +172,18 @@ export function DealDrawer({
   const panelClasses = [styles.drawerPanel, className ?? ""]
     .filter(Boolean)
     .join(" ");
+
+  const resolvedHeaderActions =
+    effectiveDeal && breakdown
+      ? (headerActions ?? (
+          <ShareDealButton
+            deal={effectiveDeal}
+            guests={breakdown.guests}
+            selectedHotel={breakdown.hotel}
+            onShare={onShareDeal}
+          />
+        ))
+      : undefined;
 
   const resolvedFooter =
     effectiveDeal && breakdown
@@ -189,7 +205,7 @@ export function DealDrawer({
       title={drawerTitle}
       description={drawerDescription}
       closeLabel="Close deal details"
-      headerActions={effectiveDeal ? headerActions : undefined}
+      headerActions={resolvedHeaderActions}
       footer={resolvedFooter}
       getReturnFocusElement={resolveReturnFocus}
       className={panelClasses}

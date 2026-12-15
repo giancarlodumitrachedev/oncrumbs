@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 19 / 55
-- **Next Phase:** Phase 20
-- **Active Chat Block:** Chat 4 in progress (Phases 16–20)
-- **Repo Map Status:** `.codesight/CODESIGHT.md` ready for refresh at end of Chat 4 (after Phase 20).
+- **Current Phase Completed:** 20 / 55
+- **Next Phase:** Phase 21
+- **Active Chat Block:** Chat 4 complete (Phases 16–20) — ready for fresh Chat 5 (Phases 21–25: Database, Redis Cache & Scoring Engine)
+- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 20 before starting Chat 5.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 20: One-Tap Deal Share (WhatsApp/DM Ready)
+- **Files touched:** Created `src/components/drawer/share-deal.ts`, `share-deal.test.ts`, `ShareDealButton.tsx`, `ShareDealButton.module.css`, and `ShareDealButton.test.tsx`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/ui/Sheet.tsx`, `Sheet.module.css`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm run lint:css` (0), `npm test` (38 files / 149 tests passed), `npm run build` (0 — `/` stays statically prerendered), `npx impeccable detect src/` (0 anti-patterns across 132 files), and live CDP `impeccable detect` on `/?deal=deal-mil-opo-2027-01-15-fri-sun` at `360x800` & `1440x900` (0 findings).
+- **Browser check (`360px` & `1440px` + `200%` zoom):** Verified via headless Edge CDP + visual screenshots (`scrollWidth 360 <= 360` at 360px, `1440 <= 1440` at 1440px; deep-scroll `scrollY: 680` kept `navbarTopOpen: 0` & `navbarHeightOpen: 64` with `backgroundScrolled: false`, `htmlClientWidthOpen: 1440`, `dialogRight: 1440`, `h1ShiftPx: 0`, and `scrollYPreserved: true` on Escape; initial focus stayed on `Close deal details`; `Share Deal` (`123×44px` desktop / `44×44px` mobile) copied `"Milan -> Krakow (Fri-Sun): €118 total incl. 3★ hotel\nhttps://oncrumbs.com/?deal=..."`, updated live to `€168` + `4★` after switching to `Upgrade`, verified Web Share `"Deal shared"` + clipboard `"Deal link copied"` toast inside dialog; `200%` zoom `panelScrollW 360 === 360`, `bodyScrollW 345 === 345`, `footerScrollW 360 === 360`, `toastWithinViewport: true`; `0` console/non-prefetch errors).
+- **Decisions/gotchas:** Applied Modern Web Guidance patterns for copy/status feedback (`role="status"` live region kept outside `<button>` and opacity-toggled inside the top-layer `<dialog>`, non-disabled button during feedback, VoiceOver `\u00A0` repeat-announcement dedupe, silent `AbortError` cancel, Async Clipboard + `execCommand` fallback restoring focus); pinned `Sheet.tsx` initial focus to `closeButtonRef` so accidental double-Enter never triggers OS Share; upgraded drawer section separation with `--border-strong` chapter rules, rounded `.legList` schedule card, and 2-line `.routeMeta` (eliminating an orphaned desktop middot caught in screenshot review).
+- **Next:** Commit Phase 20, refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`), and begin Chat 5 at Phase 21 (PostgreSQL + Drizzle ORM Schema & Migrations).
 
 ### Phase 19: 2-Step Independent Booking Checklist & Sticky Footer
 - **Files touched:** Created `src/components/drawer/BookingChecklistFooter.tsx`, `BookingChecklistFooter.module.css`, and `BookingChecklistFooter.test.tsx`; updated `src/components/drawer/DealDrawer.tsx`, `DealDrawer.module.css`, `DealDrawer.test.tsx`, `index.ts`, and `src/components/ui/Sheet.tsx`, `Sheet.module.css`, `Sheet.test.tsx`.

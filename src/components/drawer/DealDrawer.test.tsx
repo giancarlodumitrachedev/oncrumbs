@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -233,13 +234,49 @@ describe("DealDrawer", () => {
     expect(drawer.queryByRole("img", { name: "Porto, Portugal" })).toBeNull();
     expect(drawer.getByText("OPO")).toBeInTheDocument();
 
+    // Default Phase 20 Share Deal button sits beside Close while initial focus stays safely on Close
+    const shareBtn = drawer.getByRole("button", { name: "Share Deal" });
     const closeBtn = drawer.getByRole("button", { name: "Close deal details" });
+    expect(shareBtn).toBeInTheDocument();
     expect(document.activeElement).toBe(closeBtn);
 
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(closeSpy).toHaveBeenCalled();
     expect(dialog).not.toHaveAttribute("open");
     expect(document.activeElement).toBe(cardButton);
+  });
+
+  it("shares live-updated DM copy reflecting switched hotel tier and shows accessible toast inside the drawer", async () => {
+    const writeTextSpy = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      writable: true,
+      value: { writeText: writeTextSpy },
+    });
+
+    render(<DrawerHarness initialDeal={PORTO_DEAL} guests={2} />);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    const drawer = within(dialog);
+
+    // Switch to Budget hotel (€120 total, 3★) before clicking Share Deal
+    const radios = drawer.getAllByRole("radio");
+    fireEvent.click(radios[0]);
+
+    const shareBtn = drawer.getByRole("button", { name: "Share Deal" });
+    await act(async () => {
+      fireEvent.click(shareBtn);
+      await Promise.resolve();
+    });
+
+    expect(writeTextSpy).toHaveBeenCalledWith(
+      "Milan -> Porto (Fri-Sun): €120 total incl. 3★ hotel\nhttps://oncrumbs.com/?deal=deal-mil-opo-2027-01-15-fri-sun",
+    );
+    expect(drawer.getByRole("status")).toHaveTextContent("Deal link copied");
   });
 
   it("restores focus to the matching DealCard trigger when closing a deep-linked drawer opened on mount", () => {
@@ -340,6 +377,9 @@ describe("DealDrawer", () => {
     expect(
       container.querySelector('[data-rocco-pose="pointing"]'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Share Deal" }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Back to deals" }));
     expect(onClose).toHaveBeenCalledTimes(1);

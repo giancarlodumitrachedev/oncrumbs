@@ -77,6 +77,7 @@ export function Sheet({
 }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const openRef = useRef(open);
   const onCloseRef = useRef(onClose);
@@ -128,7 +129,7 @@ export function Sheet({
       const panel = panelRef.current;
       if (panel) {
         const focusables = getFocusableElements(panel);
-        const target = focusables[0] ?? panel;
+        const target = closeButtonRef.current ?? focusables[0] ?? panel;
         target.focus();
       }
 
@@ -300,6 +301,7 @@ export function Sheet({
             <div className={styles.headerControls}>
               {headerActions}
               <Button
+                ref={closeButtonRef}
                 variant="ghost"
                 size="sm"
                 aria-label={closeLabel}

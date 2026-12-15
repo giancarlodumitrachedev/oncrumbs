@@ -21,3 +21,17 @@ export {
   type DealDrawerBreakdown,
   type FormattedFlightLeg,
 } from "./drawer-format";
+export {
+  ShareDealButton,
+  type ShareDealButtonProps,
+} from "./ShareDealButton";
+export {
+  buildDealSharePayload,
+  buildDealShareUrl,
+  formatShareWindow,
+  shareOrCopyDeal,
+  type BuildDealSharePayloadInput,
+  type DealShareOutcome,
+  type DealSharePayload,
+  type DealShareResult,
+} from "./share-deal";
