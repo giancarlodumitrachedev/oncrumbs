@@ -83,14 +83,14 @@
     }
   }
 
-  @media (width >= 480px) {
+  @media (width >=480px) {
     .navLink {
       padding-inline: var(--space-3);
       font-size: var(--text-base);
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >=768px) {
     .inner {
       padding-inline: var(--space-6);
     }

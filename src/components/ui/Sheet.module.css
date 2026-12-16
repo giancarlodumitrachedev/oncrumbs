@@ -109,7 +109,7 @@
     min-height: min(300px, 45dvh);
   }
 
-  .panelBottom > .body {
+  .panelBottom>.body {
     min-height: 0;
   }
 
@@ -123,7 +123,7 @@
 
   /* Constrained viewports (200% browser zoom on 1280x720 = 360px height, landscape phones):
      unpin header & footer so the entire drawer scrolls as one unified region */
-  @media (height <= 540px) {
+  @media (height <=540px) {
     .panel {
       overflow-y: auto;
     }
@@ -159,7 +159,7 @@
     }
   }
 
-  @media (width >= 768px) {
+  @media (width >=768px) {
     .dialogRight {
       width: min(480px, 100%);
       max-width: min(480px, 100%);
@@ -206,6 +206,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     .dialog[open],
     .dialogRight[open] {
       animation: none;
