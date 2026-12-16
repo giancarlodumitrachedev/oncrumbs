@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 34 / 55
-- **Next Phase:** Phase 35
-- **Active Chat Block:** Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
-- **Repo Map Status:** `.codesight/CODESIGHT.md` current for Chat 7 start (refresh with `npx codesight --wiki` after Phase 35 before Chat 8).
+- **Current Phase Completed:** 35 / 55
+- **Next Phase:** Phase 36
+- **Active Chat Block:** Chat 7 complete (Phases 31–35: Hotel API Pipeline & Matrix Builder) — ready for fresh Chat 8 (Phases 36–40: Live Search API, Tier-2 Verification & Wiring)
+- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 35 before starting Chat 8.
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 35: Weekend Matrix Combiner Worker (`/api/cron/build-deals`)
+- **Files touched:** Created `src/lib/deals/matrix-builder.ts`, `src/app/api/cron/build-deals/route.ts`, and `src/app/api/cron/build-deals/route.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (55 files / 278 tests passed — 4 new integration tests covering header-only `CRON_SECRET` auth, query & `DATABASE_URL` guards, full `cached_flights` + `cached_hotels` join via `scoring.ts` & `traps.ts` across 2-sharing + solo room fallback + explicit solo override, per-slice `Rocco's Pick` excluding traps, scoped trap pruning, Redis pre-warming of exact & window-default `deals:*` / `traps:*` / `cron:freshness:deals` keys, Redis failure `207` partial resilience, and conflict-safe Drizzle upsert SQL), `npm run build` (0 — registered `ƒ /api/cron/build-deals` alongside `sync-flights` & `sync-hotels` while `/` stays statically prerendered `○`), and `npx impeccable detect src/` (0 anti-patterns across 171 files).
+- **Design & Browser check:** Pure backend matrix builder & API route with 0 UI/CSS changes and 0 new end-user UI strings; unchanged static UI verified live in Chrome in Chat 7 at `360×800` (`360px <= 360px`) & `1440×900` (`1425px <= 1440px`) with Direction D tokens (`#FFFFFF`/`#fff`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527`), `tabular-nums` (`36/36` deal figures + `3/3` Trap Alert, 0 missing), and zero horizontal overflow.
+- **Copy & Decisions/gotchas:** Applied `applyRoccosPick` per `(origin, departDate, weekendWindow, guests)` slice and pre-sorted slices by `compareDealsByValue` so Redis Tier-1 reads serve default Rocco's Value order immediately; added automatic `guests=2` room fallback for solo `guests=1` deals when explicit solo hotel rows aren't cached (keeping `weekend_deals.selected_hotel_id` FKs valid); scoped `pruneResolvedTrapAlerts` strictly to rebuilt `(origins, windows, >= minDepartDate)` so partial window rebuilds never delete other windows' traps; preserved primary-key `id` on both `weekend_deals` and `trap_alerts` `ON CONFLICT DO UPDATE` upserts; internal API errors contain 0 banned words from `COPY_RULES.md`.
+- **Next:** Commit Phase 35, run `npx codesight --wiki`, and start fresh Chat 8 at Phase 36 (`GET /api/deals` Tier-1 Instant Explore & Search API).
 
 ### Phase 34: Hotel Sync Cron Endpoint (`/api/cron/sync-hotels`)
 - **Files touched:** Created `src/lib/hotels/sync-worker.ts`, `src/app/api/cron/sync-hotels/route.ts`, and `src/app/api/cron/sync-hotels/route.test.ts`.
