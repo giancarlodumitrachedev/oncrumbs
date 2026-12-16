@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 30 / 55
-- **Next Phase:** Phase 31
-- **Active Chat Block:** Chat 6 complete (Phases 26–30: Travelpayouts Flight API Pipeline) — ready for fresh Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
-- **Repo Map Status:** Refresh `.codesight/CODESIGHT.md` (`npx codesight --wiki`) after committing Phase 30 before starting Chat 7.
+- **Current Phase Completed:** 31 / 55
+- **Next Phase:** Phase 32
+- **Active Chat Block:** Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
+- **Repo Map Status:** `.codesight/CODESIGHT.md` current for Chat 7 start (refresh with `npx codesight --wiki` after Phase 35 before Chat 8).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 31: Hotel API Client Adapter (StayingAPI / LiteAPI)
+- **Files touched:** Created `src/lib/providers/hotels.ts` and `src/lib/providers/hotels.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (51 files / 253 tests passed — 9 new tests covering LiteAPI `POST /hotels/rates` + `X-API-Key`, StayingAPI `GET /v1/search` & `/v1/price` + `Authorization: Bearer`, HTTP `202` `/v1/jobs/{jobId}` polling/failure/timeout, forced `EUR` currency guards, Zod schema errors, 429 retry on POST, upfront param guards, EU country ISO-2 mapping for all 50 seeded cities, and `createHotelProviderClientFromEnv`), `npm run build` (0 — `/` stays statically prerendered `○`), and `npx impeccable detect src/` (0 anti-patterns across 161 files).
+- **Design & Browser check (`360px` & `1440px`):** Pure backend hotel provider adapter with 0 UI/CSS changes; live Chrome check on `next start` confirmed Direction D tokens (`#FFFFFF`/`#fff`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527`), `tabular-nums` (`36/36` deal figures + `3/3` Trap Alert, 0 missing), zero horizontal overflow (`360px <= 360px` mobile, `1425px <= 1440px` desktop), and 0 uncaught JS errors (only expected `/how-it-works` prefetch 404 deferred to Phase 43).
+- **Copy & Decisions/gotchas:** Verified official LiteAPI v3.0 (`/websites/nuitee`) & StayingAPI v1 (`/websites/stayingapi`) wire contracts via Context7; unified both behind `HotelProviderClient` (`searchRates` + `getLivePrice`), enabled `retryNonIdempotent: true` on read-only LiteAPI `POST /hotels/rates`, enforced header-only auth and SSRF-safe `/v1/jobs/{jobId}` polling (ignoring untrusted `pollUrl`), normalized StayingAPI 5-point guest ratings (`*2`) to 0–10, stripped non-HTTP(S) image/listing URLs, and verified all 11 emitted partner/board display labels pass `humanizer` + `COPY_RULES.md` (0 banned words, Stop-Slop 50/50).
+- **Next:** Commit Phase 31 and begin Phase 32 (`src/lib/hotels/curate.ts` quality-floor filter & Top-3 hotel tier curator).
 
 ### Phase 30: Flight Sync Cron Endpoint (`/api/cron/sync-flights`)
 - **Files touched:** Created `src/lib/cron/auth.ts`, `src/lib/flights/sync-worker.ts`, `src/app/api/cron/sync-flights/route.ts`, and `src/app/api/cron/sync-flights/route.test.ts`.
