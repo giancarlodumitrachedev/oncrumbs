@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 33 / 55
-- **Next Phase:** Phase 34
+- **Current Phase Completed:** 34 / 55
+- **Next Phase:** Phase 35
 - **Active Chat Block:** Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` current for Chat 7 start (refresh with `npx codesight --wiki` after Phase 35 before Chat 8).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 34: Hotel Sync Cron Endpoint (`/api/cron/sync-hotels`)
+- **Files touched:** Created `src/lib/hotels/sync-worker.ts`, `src/app/api/cron/sync-hotels/route.ts`, and `src/app/api/cron/sync-hotels/route.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (54 files / 274 tests passed — 5 new integration tests covering header-only `CRON_SECRET` auth, query param validation, full StayingAPI fixture -> `curateWeekendHotels` -> Booking.com `aid`/`label` link -> `cached_hotels` upsert -> Redis `cron:freshness:hotels` flow, bounded concurrency + `minDelayMs` dispatch pacing, `maxRequests`/`maxCredits`/`maxDurationMs` quota budgets, freshness skipping vs `force=1`, upstream `429` halt with `207` partial vs `502` failed, and Drizzle upsert SQL), `npm run build` (0 — registered `ƒ /api/cron/sync-hotels` while `/` stays statically prerendered `○`), and `npx impeccable detect src/` (0 anti-patterns across 168 files).
+- **Design & Browser check:** Pure backend cron worker & API route with 0 UI/CSS changes and 0 new end-user UI strings; unchanged static UI verified live in Chrome in Chat 7 at `360×800` (`360px <= 360px`) & `1440×900` (`1425px <= 1440px`) with Direction D tokens (`#FFFFFF`/`#fff`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527`), `tabular-nums` (`36/36` deal figures + `3/3` Trap Alert, 0 missing), and zero horizontal overflow.
+- **Copy & Decisions/gotchas:** Added `HotelSyncQuotaController` enforcing 3 hard budgets (`maxRequests`, `maxCredits`, `maxDurationMs` under 60s `maxDuration`), serialized `minDelayMs` dispatch pacing (`default 250ms`), bounded worker concurrency (`default 2`, max `5`), unexpired `cached_hotels` freshness skipping (`skipFresh` default on, `force=1` override), and immediate stop on upstream HTTP `429` (`postWaitStopReason` prevents queued workers from firing after a 429); preserved primary-key `id` on `ON CONFLICT (city_slug, weekend_window, check_in_date, guests, tier) DO UPDATE` so `weekend_deals.selected_hotel_id` FKs stay intact; internal API error responses contain 0 banned words from `COPY_RULES.md`.
+- **Next:** Commit Phase 34 and begin Phase 35 (`/api/cron/build-deals` Weekend Matrix Combiner Worker & Redis pre-warming).
 
 ### Phase 33: Hotel Affiliate Deep-Link Builder (`sub_id` Ready)
 - **Files touched:** Created `src/lib/affiliate/hotel-links.ts` and `src/lib/affiliate/hotel-links.test.ts`.
