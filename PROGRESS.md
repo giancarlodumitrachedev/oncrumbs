@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 31 / 55
-- **Next Phase:** Phase 32
+- **Current Phase Completed:** 32 / 55
+- **Next Phase:** Phase 33
 - **Active Chat Block:** Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` current for Chat 7 start (refresh with `npx codesight --wiki` after Phase 35 before Chat 8).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 32: Hotel Quality-Floor Filter & Top-3 Tier Curator
+- **Files touched:** Created `src/lib/hotels/curate.ts` and `src/lib/hotels/curate.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (52 files / 261 tests passed — 8 new tests covering Haversine center distance, 1–2 concise perks + honest fallbacks, strict `>= 7.5/10` & `<= 5 km` floor boundaries, `extremeBudget` & `allowExtremeBudgetFallback` modes, deduplication, dominated-hotel avoidance, `N = 0/1/2/3+` tier picking, 2- & 3-night splits, `HotelOfferSchema` & Drizzle `toCachedHotelRow`), `npm run build` (0 — `/` stays statically prerendered `○`), and `npx impeccable detect src/` (0 anti-patterns across 163 files).
+- **Design & Browser check:** Pure backend hotel curation module with 0 UI/CSS changes; unchanged static UI verified in Chat 7 live Chrome at `360×800` (`360px <= 360px`) & `1440×900` (`1425px <= 1440px`) with Direction D tokens (`#FFFFFF`/`#fff`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527`), `tabular-nums` (`36/36` deal figures + `3/3` Trap Alert, 0 missing), and zero horizontal overflow.
+- **Copy & Decisions/gotchas:** Reused `evaluateHotelQualityFloor` & `DEFAULT_SCORING_CONFIG` from `scoring.ts` so `calculateHotelValueScore` aligns 1:1 with `WeekendDeal.valueScore`; keyed deterministic `buildHotelOfferId` (`htl-{slug}-{checkIn}-{window}-g{guests}-{tier}`) to `cached_hotels`'s 5-column unique index so Phase 34 upserts keep FKs stable; skipped strictly dominated candidates when picking `value` so cheaper higher-rated central stays aren't outranked by worse middle hotels; verified all 26 emitted perk/partner strings pass `humanizer` + `COPY_RULES.md` (0 banned words, Stop-Slop 50/50).
+- **Next:** Commit Phase 32 and begin Phase 33 (`src/lib/affiliate/hotel-links.ts` Hotel Affiliate Deep-Link Builder with `sub_id`).
 
 ### Phase 31: Hotel API Client Adapter (StayingAPI / LiteAPI)
 - **Files touched:** Created `src/lib/providers/hotels.ts` and `src/lib/providers/hotels.test.ts`.
