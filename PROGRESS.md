@@ -1,12 +1,19 @@
 # PROGRESS.md — OnCrumbs Build Log & Chat Handoff State
 
-- **Current Phase Completed:** 32 / 55
-- **Next Phase:** Phase 33
+- **Current Phase Completed:** 33 / 55
+- **Next Phase:** Phase 34
 - **Active Chat Block:** Chat 7 (Phases 31–35: Hotel API Pipeline & Matrix Builder)
 - **Repo Map Status:** `.codesight/CODESIGHT.md` current for Chat 7 start (refresh with `npx codesight --wiki` after Phase 35 before Chat 8).
 
 ## Completed Phase Log
 *(Keep each entry to max 5 crisp bullets: files touched, audit status, key decisions/gotchas.)*
+
+### Phase 33: Hotel Affiliate Deep-Link Builder (`sub_id` Ready)
+- **Files touched:** Created `src/lib/affiliate/hotel-links.ts` and `src/lib/affiliate/hotel-links.test.ts`.
+- **Verification (Gates 1–5):** `npx tsc --noEmit` (0), `npx eslint src/` (0 errors/warnings; `npm run lint` exit 0), `npm test` (53 files / 269 tests passed — 8 new tests covering `buildHotelSubId` sanitization/truncation, Booking.com property-slug & search URL EUR pre-fill, upstream `sourceUrl` param stripping & open-redirect/traversal blocking, `booking`/`redirector` (`tp.media/r` `p=2076`)/`custom` modes, env factory, Phase 32 `curateWeekendHotels` integration via `createHotelAffiliateUrlBuilder`, and click-time `injectSubIdIntoHotelLink`/`FromEnv`), `npm run build` (0 — `/` stays statically prerendered `○`), and `npx impeccable detect src/` (0 anti-patterns across 165 files).
+- **Design & Browser check:** Pure backend affiliate link generator with 0 UI/CSS changes; unchanged static UI verified live in Chrome in Chat 7 at `360×800` (`360px <= 360px`) & `1440×900` (`1425px <= 1440px`) with Direction D tokens (`#FFFFFF`/`#fff`, `#F3F1EE`, `#2D1B3D`, `#564D5E`, `#B8F527`), `tabular-nums` (`36/36` deal figures + `3/3` Trap Alert, 0 missing), and zero horizontal overflow.
+- **Copy & Decisions/gotchas:** Reused `sanitizeSubId` from `flight-links.ts` so flight and hotel `sub_id` attribution tags share one `[a-z0-9_]` format; verified Booking.com (`aid` + `label` + `selected_currency=EUR`) and Travelpayouts `tp.media/r` (`p=2076`, `sub_id`) link contracts via Context7; enforced strict HTTPS partner host allowlists and nested `u` validation in `injectSubIdIntoHotelLink` for Phase 42 `/api/out/hotel`; verified default partner label `"Booking.com"` and all internal error messages pass `humanizer` + `COPY_RULES.md` (0 banned words, Stop-Slop 50/50, independent hotel partner handoff only).
+- **Next:** Commit Phase 33 and begin Phase 34 (`/api/cron/sync-hotels` rate-limited hotel ingestion worker).
 
 ### Phase 32: Hotel Quality-Floor Filter & Top-3 Tier Curator
 - **Files touched:** Created `src/lib/hotels/curate.ts` and `src/lib/hotels/curate.test.ts`.
